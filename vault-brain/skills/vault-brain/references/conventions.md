@@ -62,7 +62,7 @@ Consequences pratiques :
 
 - **Un livrable n'est pas une note de savoir.** Il photographie un etat a une date ; il ne se met pas a jour, il se re-produit en `v2`. Ne jamais le reecrire pour le « corriger » : produire la version suivante.
 - **Le lint exempte ces notes de la regle de nommage, et d'elle seule.** Frontmatter (`title`, `tags`, `date`), callout d'ouverture, rattachement par wikilink, liens casses et secrets restent controles — un livrable qu'aucune carte n'atteint reste une note perdue. La detection se fait par le tag `type/livrable` **ou** par le dossier `Output-*/` (meme double mecanisme que les MOC).
-- **Tag obligatoire** : `type/livrable`, plus le `domaine/` concerne (`prospection`, `seo`...) et un `statut/`.
+- **Tag obligatoire** : `type/livrable` — il fait partie des valeurs universelles que `setup` ecrit, il n'a donc pas a etre ajoute a la main. Plus le `domaine/` concerne, pris dans ceux du coffre, et un `statut/`.
 - **Ne pas confondre avec une note de synthese.** Si l'enseignement tire d'un run doit survivre au run, il devient une note normale, en Title Case, rangee selon l'arbre de placement — et le livrable n'en est que la piece jointe datee.
 
 ## Où ranger la note (arbre de placement)
@@ -97,7 +97,7 @@ Quand tu crées un (sous-)dossier, crée **dans le même geste** la porte d'entr
 
 Tags **minuscules, sans accent, kebab-case, `/` pour la hiérarchie**. Cinq axes — exactement ceux que `lint.sh` contrôle. **Les valeurs exactes vivent dans `Conventions/Taxonomie & Tags Obsidian.md`** ; ce qui suit dit d'où vient chaque axe et quelle forme prennent ses valeurs, jamais ce qu'il doit contenir.
 
-- **type/** — nature de la note. Valeurs **universelles, fournies par la skill** et écrites par `setup` : `moc` `note` `projet` `spec` `guide` `reference` `idee` `convention`. La nature d'une note ne dépend pas du métier de qui l'écrit ; un coffre peut en ajouter, c'est un choix structurant.
+- **type/** — nature de la note. Valeurs **universelles, fournies par la skill** et écrites par `setup` : `moc` `note` `projet` `spec` `guide` `reference` `idee` `convention` `livrable`. La nature d'une note ne dépend pas du métier de qui l'écrit ; un coffre peut en ajouter, c'est un choix structurant.
 - **statut/** — avancement, **un seul par note**. Universelles également : `idee` `cadrage` `en-cours` `a-faire` `fait` `bloque` (une note de référence figée prend `reference`).
 - **domaine/** — sujet métier. **Propre au coffre** : ses valeurs décrivent le travail de l'utilisateur, jamais un vocabulaire importé d'ailleurs. Forme : un sujet par valeur, en kebab-case (`comptes-clients`, pas `Comptes Clients`).
 - **tech/** — technologie. **Feuille** : une valeur naît de la note qui la démontre — la techno est réellement dans le stack. Forme : le nom de l'outil en kebab-case, un outil par valeur.
@@ -131,7 +131,7 @@ Reprends le vocabulaire de callouts du coffre : `[!info]` (contexte factuel, en 
 
 ## Le partage MOC / Bases : le recit d'un cote, le denombrement de l'autre
 
-Le coffre porte des vues **Obsidian Bases** dans `_Bases/` (`Chantiers.base`, `Hygiene du coffre.base`). Ce ne sont pas des index concurrents des MOC — c'est le contraire, et la frontiere est nette :
+Un coffre **peut** porter des vues **Obsidian Bases** dans `_Bases/`. `setup` n'en cree aucune et la plupart des coffres n'en ont pas : verifie que le dossier existe avant de raisonner dessus. Quand il y en a, ce ne sont pas des index concurrents des MOC — c'est le contraire, et la frontiere est nette :
 
 - **Une Base est une requete.** Elle ne peut pas mentir : ce qui porte `statut/en-cours` y apparait, ce qui ne l'a plus en disparait, sans que personne n'y touche. Elle prend donc tout le **denombrement** : quels chantiers sont ouverts, qu'est-ce qui n'a pas de `statut/`, quelles sont les coquilles.
 - **Un MOC est un jugement.** Il dit **pourquoi** une note compte, dans quel ordre lire, ce qui est en jeu. Il garde le recit et la hierarchie — ce qu'aucune requete ne sait produire.
@@ -140,8 +140,8 @@ C'est la meme regle que pour les scripts, appliquee au coffre : **ce qui se comp
 
 Deux consequences pratiques :
 
-- **N'ecris jamais dans une note un decompte qu'une Base sait produire.** Si tu t'appretes a lister « les 6 notes en cours », relie la Base a la place.
-- **Les filtres de `_Bases/` citent les valeurs de `statut/` en toutes lettres**, faute d'un comportement documente sur les tags imbriques. Quand la taxonomie gagne une valeur `statut/` — un changement structurant, donc arbitre par l'utilisateur — les Bases se mettent a jour dans le meme geste.
+- **N'ecris jamais dans une note un decompte qu'une requete sait produire.** Si tu t'appretes a lister « les 6 notes en cours » : **si** une Base couvre la question, relie-la a la place ; **sinon, n'ecris pas le decompte du tout** — ne cree pas de Base pour l'occasion, et ne pose surtout pas un `[[lien]]` vers une Base qui n'existe pas, c'est le lien casse de la liste d'anti-patterns.
+- **Si le coffre a des Bases : leurs filtres citent les valeurs de `statut/` en toutes lettres**, faute d'un comportement documente sur les tags imbriques. Quand la taxonomie gagne une valeur `statut/` — un changement structurant, donc arbitre par l'utilisateur — ces Bases se mettent a jour dans le meme geste.
 
 ## Un état vérifiable s'écrit daté, avec sa méthode de re-mesure
 

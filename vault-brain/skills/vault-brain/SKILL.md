@@ -31,7 +31,7 @@ Le coffre appartient à l'utilisateur — tu y ajoutes seulement un dossier opé
 │   ├── log.md          ← journal daté, append-only, de ce que Claude a fait
 │   └── log-archive/    ← archives du log (rotation au-delà de 200 Ko)
 ├── _MOC/               ← cartes de navigation (l'INDEX du coffre, curé par l'utilisateur)
-├── _Bases/             ← vues Obsidian (.base) : le dénombrement vivant, jamais périmé
+├── _Bases/             ← S'IL EXISTE : vues Obsidian (.base), le dénombrement vivant. Jamais créé par `setup`
 ├── _Inbox/             ← boîte de dépôt (brouillons bruts) + Traité/ (archivés, purgés à 30 j)
 ├── <dossiers metier>/  ← declares au bloc brain-arbre de Conventions/Conventions du coffre.md
 └── Conventions/        ← taxonomie + conventions du coffre (source de verite)
@@ -39,7 +39,7 @@ Le coffre appartient à l'utilisateur — tu y ajoutes seulement un dossier opé
 
 > **Le coffre appartient à l'utilisateur, sa structure aussi.** Les dossiers métier ci-dessus sont un exemple : les vrais sont déclarés au bloc `brain-arbre` de `Conventions/Conventions du coffre.md`. Lis-le, ne le devine pas.
 
-**Les MOC sont l'index — ne crée jamais d'`index.md` concurrent.** C'est précisément ce qui pourrissait avant. Le **dénombrement**, lui, vit dans `_Bases/` : ce qui se compte est une requête (elle ne peut pas mentir), ce qui se juge reste une carte. N'écris jamais dans une note un décompte qu'une Base sait produire — détail dans `references/conventions.md`. Pour retrouver, on lit `hot.md` → le MOC du domaine → les notes ; on croise avec les tags et `scripts/find.sh`.
+**Les MOC sont l'index — ne crée jamais d'`index.md` concurrent.** C'est précisément ce qui pourrissait avant. Le **dénombrement**, lui, a sa place ailleurs : *si* le coffre porte des Bases dans `_Bases/`, il y va — ce qui se compte est une requête (elle ne peut pas mentir), ce qui se juge reste une carte. `setup` n'en crée aucune, et la plupart des coffres n'en ont pas : dans ce cas, **n'écris simplement pas le décompte**, plutôt que de renvoyer vers une Base inexistante. Détail dans `references/conventions.md`. Pour retrouver, on lit `hot.md` → le MOC du domaine → les notes ; on croise avec les tags et `scripts/find.sh`.
 
 ## Au démarrage d'une session
 
@@ -57,7 +57,7 @@ L'utilisateur parle en langage naturel. Reconnais l'intention et agis. Confirme 
 Transformer une source (fichier, URL, texte collé, ou la conversation en cours) en mémoire bien rangée. C'est le geste central. **Calibré sur la clé `granularite` du coffre** (`substantielle` par défaut : une note bien placée plutôt que quinze fragments ; `atomique` si le coffre le déclare). Pipeline détaillé : lis `references/ingest.md`.
 
 ### Retrouver / synthétiser — « qu'est-ce qu'on sait sur X », « rappelle-moi le setup du VPS »
-1. Pars du `hot.md`, puis du MOC du domaine, puis `bash <chemin de find.sh> <termes>` (localisation : § « Scripts fournis ») — il cherche le frontmatter (title/aliases/tags) avant le contenu et t'épargne les incantations grep (accents + tirets cadratins sous Windows).
+1. Pars du `hot.md`, puis du MOC du domaine, puis `bash <chemin de find.sh> <termes>` (localisation : § « Scripts fournis ») — il cherche le frontmatter (title/aliases/tags) avant le contenu et t'épargne les incantations grep. Il est insensible à la casse **et aux accents**, des deux côtés : `find.sh entrainement` trouve « Guide — Entraînement des modèles », et l'inverse aussi.
 2. Draine les notes pertinentes.
 3. **Synthétise en citant** : « D'après [[Spec — Sécurité des accès]] et [[Runbook — Déploiement du VPS]]… ». Les citations sont des wikilinks réels vers des notes qui existent.
 4. Si le coffre ne sait rien : dis-le clairement, propose d'ingérer ou de créer la note.
@@ -110,7 +110,7 @@ Le détail complet (gabarit, arbre de placement, nommage) est dans `references/c
 - **Callout `[!info]` en tête** qui dit *pourquoi* la note existe et vers quoi elle relie ; **uplink `← [[Parent]]`** ; **wikilinks denses** vers les notes voisines.
 - **Relie au bon MOC / hub** : une note qui n'est atteignable depuis aucune carte est une note perdue.
 - **Enrichis plutôt que dupliquer** : une seule source de vérité par fait, reliée partout.
-- **Jamais la valeur d'un secret** — seulement quoi et où (Vaultwarden, Vercel…).
+- **Jamais la valeur d'un secret** — seulement quoi et où (un gestionnaire de mots de passe, un hébergeur…).
 - **En cas de doute, demande** plutôt que d'encombrer. Signaler « à sauvegarder » dans le log est une option valable.
 
 ## Après chaque écriture
@@ -127,13 +127,13 @@ Le hook `PostToolUse` a déjà mesuré la note (frontmatter, `statut/` unique, t
 Dans `scripts/` (bash pur — `jq` absent de la machine, fins de ligne LF, **jamais `grep -i` + `-F` ensemble** : SIGABRT sous Git Bash) :
 
 - **`lint.sh`** — toutes les mesures de santé du coffre. `--status` pour le tableau de bord seul ; `--conf` pour la seule configuration effective (les cinq clés avec leur provenance, l'arbre de placement trié du plus spécifique au moins spécifique) ; `--file <note>` pour la validation d'**une** note — c'est ce que lance le hook `PostToolUse` à chaque écriture, d'où sa contrainte de rester court (mesuré le 04-08 sur un coffre de 78 notes : ~1 s ; re-mesure : `time bash <chemin du lint> --file <note>`). Le script mesure, tu interprètes.
-- **`find.sh <termes>`** — recherche littérale insensible à la casse, frontmatter d'abord, contenu ensuite. Plusieurs termes = ET.
+- **`find.sh <termes>`** — recherche littérale insensible à la casse **et aux accents** (même repli de désaccentuation que le hook de rappel), frontmatter d'abord, contenu ensuite. Plusieurs termes = ET.
 
 ⚠️ **Localise le script avant de l'appeler — `bash scripts/lint.sh` en relatif échoue.** Le dossier de la skill installée n'est jamais le dossier courant de la session, et `$CLAUDE_PLUGIN_ROOT` est **vide hors hook** (il n'est posé que pour les hooks : y recourir donne un chemin faux, pas une erreur lisible). Mesuré le 2026-08-04 :
 
 ```bash
-LINT=$(find ~/.claude/plugins -name lint.sh -path '*vault-brain*' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
-if [ -n "$LINT" ]; then echo "$LINT" && bash "$LINT" --status; else echo "INTROUVABLE : aucun lint.sh de vault-brain sous ~/.claude/plugins — le plugin est-il installe ?"; fi
+LINT=$(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" -name lint.sh -path '*vault-brain*' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+if [ -n "$LINT" ]; then echo "$LINT" && bash "$LINT" --status; else echo "INTROUVABLE la ou les plugins s'installent — elargis : find ~ -name lint.sh -path '*vault-brain*' 2>/dev/null | head"; fi
 ```
 
 **Note le chemin** : c'est lui que remplacent les `<chemin du lint>` de ce fichier et des références (`find.sh` est son voisin de dossier). L'état d'un shell ne survit pas d'une commande à l'autre — la variable `LINT` ne vaut que pour cette ligne-là. Plusieurs copies coexistent (une par version installée) : la commande prend la plus récente, et la ligne `Script :` de la sortie nomme celle qui a réellement parlé. Protocole complet : `references/setup.md` § 1.

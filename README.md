@@ -8,6 +8,12 @@ vault-brain fait d'un coffre Obsidian la mémoire permanente de Claude Code : ce
 
 Un coffre **vide fait l'affaire**. À la première utilisation, `setup` compte les notes et choisit son régime tout seul : sous cinq notes de savoir, il pose trois questions et ne crée aucun dossier métier ; au-delà, il lit le coffre existant et vous propose ses conventions à valider. Obsidian n'a pas besoin d'être ouvert pour que le plugin travaille — il lit et écrit les fichiers directement.
 
+## ⚠️ Avant de commencer : sauvegardez votre coffre
+
+**Ce plugin écrit dans vos notes.** Il crée des fichiers, en modifie, en déplace — et une opération s'exécute **sans vous redemander votre avis** : les brouillons archivés dans `_Inbox/Traité/` depuis plus de 30 jours partent vers la corbeille `.trash/` du coffre à chaque traitement d'inbox et à chaque lint. C'est une autorisation permanente, assumée et tracée au journal, mais vous devez la connaître avant d'installer.
+
+Faites-en donc une copie, ou mettez-le sous git, **avant** de lancer `setup`. Le logiciel est fourni sans aucune garantie (voir [`LICENSE`](LICENSE) § 4) : si quelque chose se passe mal dans vos notes, votre sauvegarde est le seul recours.
+
 ## 1. Installation
 
 **Dans un terminal** — pas dans la conversation Claude Code :
@@ -20,6 +26,14 @@ claude plugin install vault-brain@vault-brain
 La première commande déclare ce dépôt comme source de plugins ; la seconde installe celui qu'il contient.
 
 ⚠️ **Le dépôt doit vous être accessible.** `marketplace add` fait un clone git. Si `AlteredMachines/vault-brain` est privé et que votre compte GitHub n'y a pas été invité, la commande échoue sur une erreur git brute — du genre `repository not found` — qui ne vous dira pas que le problème est un droit d'accès. Le dépôt doit donc être public, ou vous devez avoir été invité dessus.
+
+**Vérifiez que ça a pris**, dans le même terminal :
+
+```
+claude plugin list
+```
+
+La liste doit contenir une entrée `vault-brain@vault-brain` avec `Status: ✔ enabled`. Si elle n'y est pas, inutile d'aller plus loin : c'est l'une des deux commandes ci-dessus qui a échoué, et c'est son message d'erreur qu'il faut lire.
 
 **Ne redémarrez pas encore Claude Code.** L'étape suivante se lit elle aussi au démarrage d'une session : en la faisant maintenant, un seul redémarrage suffit pour les deux.
 
@@ -78,12 +92,22 @@ Deux autres gestes utiles, à demander de la même façon :
 - **« fais le point sur le coffre »** (`/vault-brain status`) — le tableau de bord. Il vous dit, entre autres, si le coffre a bien été trouvé : c'est ce qu'il faut lancer si vous avez l'impression que rien ne se passe, car trois des quatre hooks se désactivent **en silence** quand la variable manque.
 - **« vérifie la santé du coffre »** (`/vault-brain lint`) — l'audit. Il mesure et propose des corrections, sans jamais en appliquer d'office.
 
+## Si ça ne marche pas
+
+Ne cherchez pas la panne vous-même : **une seule sortie suffit à la diagnostiquer**. Dans une session Claude Code, demandez « fais le point sur le coffre » — ou, dans un terminal, lancez le tableau de bord directement :
+
+```
+bash <chemin du lint> --status
+```
+
+Le chemin du lint dépend de l'installation ; si vous ne le connaissez pas, demandez-le à Claude, la skill sait le retrouver. **Envoyez cette sortie telle quelle** (elle nomme le script qui a répondu, sa version, le coffre trouvé et ses mesures) en disant ce que vous attendiez et ce qui s'est passé à la place. Si la commande n'affiche rien du tout, dites-le : c'est déjà une information.
+
 ## Pour aller plus loin
 
 [`vault-brain/README.md`](vault-brain/README.md) détaille ce que font les quatre hooks, les principes de conception, les budgets mesurés et le contenu du fichier de conventions.
 
 ## Licence
 
-Logiciel propriétaire. L'auteur conserve tous ses droits ; un droit d'usage **personnel, non exclusif et non transférable** est accordé aux personnes à qui il a communiqué ce dépôt — cloner, installer, exécuter, modifier pour ses propres besoins. Redistribution, republication et exploitation commerciale par un tiers restent soumises à son accord écrit. Aucune garantie : cet outil écrit dans vos notes, sauvegardez votre coffre.
+Logiciel propriétaire. L'auteur conserve tous ses droits ; un droit d'usage **personnel, non exclusif et non transférable** est accordé aux personnes à qui il a communiqué ce dépôt — cloner, installer, exécuter, modifier pour ses propres besoins. Redistribution, republication et exploitation commerciale par un tiers restent soumises à son accord écrit. Aucune garantie — d'où l'avertissement de sauvegarde en tête de page.
 
 Texte complet : [`LICENSE`](LICENSE).

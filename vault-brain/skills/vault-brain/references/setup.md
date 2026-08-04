@@ -165,8 +165,8 @@ Reprends ce qu'elle retourne, sans trier au jugé. Si la liste est longue (plus 
 
 Le § 5 interdit d'amorcer une valeur `tech/` ou `client/`, et le gabarit du § 4 porte une section qui le dit. **En inférence, c'est l'inverse : elles s'écrivent toutes.** La contradiction n'est qu'apparente, et le motif est celui de la taxonomie à deux étages — une **feuille dont la réalité est démontrable** s'ajoute directement :
 
-- En amorce, `tech/nextjs` serait une **devinette** sur le métier de quelqu'un qui n'a rien écrit.
-- En inférence, `tech/nextjs` est **démontré par les 21 notes qui le portent déjà**. Ce n'est plus une hypothèse, c'est un relevé.
+- En amorce, une valeur `tech/` serait une **devinette** sur le métier de quelqu'un qui n'a rien écrit.
+- En inférence, la même valeur est **démontrée par les 21 notes qui la portent déjà**. Ce n'est plus une hypothèse, c'est un relevé.
 
 Et le lint tranche de toute façon : un fichier taxonomie qui omet une valeur déjà en usage fait signaler **toutes** les notes qui la portent comme « ne figure pas au fichier taxonomie ». Vingt et un faux positifs au premier lint, dans un chantier dont le but est de supprimer ce bruit exactement. **Écris tous les axes mesurés**, en gardant à l'esprit que la mesure b est brute : les valeurs citées en exemple dans une note de convention y remontent aussi, et c'est à la validation de l'utilisateur — qui voit le fichier entier — de les écarter.
 
@@ -274,7 +274,7 @@ tags:
 
 Tags **en minuscules, sans accent, en kebab-case**, avec `/` pour la hiérarchie. Un seul tag `statut/` par note.
 
-- **type/** — nature de la note : `moc` `note` `projet` `spec` `guide` `reference` `idee` `convention`
+- **type/** — nature de la note : `moc` `note` `projet` `spec` `guide` `reference` `idee` `convention` `livrable`
 - **domaine/** — sujet : `<valeur 1>` `<valeur 2>` `<valeur 3>`
 - **statut/** — avancement, un seul par note : `idee` `cadrage` `en-cours` `a-faire` `fait` `bloque` `reference`
 
@@ -417,7 +417,7 @@ Des cinq fichiers, seuls les trois notes comptent pour le lint — `_meta/` est 
 
 - **Aucun dossier métier.** Ni `Clients/`, ni `Projets/`, ni `Notes/`. Le premier dossier naît de la première vraie note, par la règle déjà en vigueur : on ne crée un dossier que quand il y a de la matière pour le remplir. Un dossier vide créé d'avance ne se remplit jamais — c'est l'anti-pattern qui a encombré le coffre précédent, et il coûte double ici : il oriente un débutant vers un rangement qu'il n'a pas choisi.
 - **Pas de `_Inbox/`.** `lint.sh` gère déjà son absence, et les hooks aussi. La boîte de dépôt se crée le jour où quelqu'un veut y déposer quelque chose.
-- **Aucune valeur `tech/` ni `client/`.** Ce sont des feuilles : elles naissent de la note qui les démontre. Amorcer `tech/nextjs` chez quelqu'un qui n'a pas encore écrit une ligne à ce sujet, c'est deviner son métier à sa place.
+- **Aucune valeur `tech/` ni `client/`.** Ce sont des feuilles : elles naissent de la note qui les démontre. Amorcer une valeur `tech/` chez quelqu'un qui n'a pas encore écrit une ligne à ce sujet, c'est deviner son métier à sa place.
 - **Aucun `domaine/` sur les notes que `setup` écrit lui-même.** Les trois valeurs de `domaine/` viennent des réponses et décrivent le travail de l'utilisateur ; une note de convention n'entre dans aucune. Inventer un `domaine/meta` pour la circonstance contredirait la ligne précédente. `type/` + `statut/` suffisent, et le lint ne réclame rien de plus.
 - **Rien dans `brain-arbre`.** Un arbre pré-rempli « au cas où » est la version machine du dossier vide.
 

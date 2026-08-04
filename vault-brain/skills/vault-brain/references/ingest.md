@@ -29,7 +29,7 @@ Dans les deux cas et en cas de doute sur le découpage, **propose le plan (quell
 
 ## Etapes
 
-1. **Lis la source** en entier. Identifie : de quoi ça parle, à quelle ligne de `brain-arbre` ça se rattache, quel type de note (`spec`, `guide`, `plan`, `idee`, `reference`…).
+1. **Lis la source** en entier. Identifie : de quoi ça parle, à quelle ligne de `brain-arbre` ça se rattache, quel type de note (`spec`, `guide`, `projet`, `idee`, `reference`…).
 
 2. **Lis les deux fichiers de `Conventions/`** — `Taxonomie & Tags Obsidian.md` (les tags) et `Conventions du coffre.md` (rangement, nommage, granularité, arbitrage) — puis **cherche l'existant** : grep sur le sujet, les tags, les titres. Décide **enrichir vs créer**.
 
@@ -41,7 +41,7 @@ Dans les deux cas et en cas de doute sur le découpage, **propose le plan (quell
 
 6. **Journalise** : ajoute une ligne dans `_meta/log.md` (`## AAAA-MM-JJ HH:MM` + resume specifique + `[[note creee]]`).
 
-7. **Rends compte** brievement : « 1 note créée : [[…]] dans `<dossier>/`, taggée type/plan · domaine/prospection · statut/cadrage. Reliée à [[<hub du domaine>]] et [[<note voisine>]]. »
+7. **Rends compte** brievement : « 1 note créée : [[…]] dans `<dossier>/`, taggée `type/spec` · `domaine/<un domaine du coffre>` · `statut/cadrage`. Reliée à [[<hub du domaine>]] et [[<note voisine>]]. » Les valeurs citées ici sont un gabarit : les vraies se lisent dans `Conventions/Taxonomie & Tags Obsidian.md`, jamais dans ce document.
 
 ## Confirmations
 
