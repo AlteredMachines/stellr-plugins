@@ -2,11 +2,30 @@
 # Verrou de non-regression sur brain-note-check.sh.
 #
 # CE QUE CE TEST EMPECHE DE REVENIR (mesure du 2026-08-04, bash 5.2.37 sous MSYS) :
-# la conversion « \uXXXX » -> octets suit la LOCALE, et celle des hooks peut etre
-# vide. Sans LC_ALL=C.UTF-8, printf '%b' rend « é » en latin-1 (E9 au lieu de
-# C3 A9) et ne convertit « — » PAS DU TOUT. Le chemin obtenu n'existe pas,
-# lint.sh --file ne le voit jamais, et le hook sort 0 EN SILENCE sur toute note
-# au titre accentue — la plupart d'un coffre francophone.
+# la conversion « \uXXXX » -> octets par « printf %b » suit la LOCALE. Mesure a
+# environnement vide, sur « Spec — Sécurité.md » :
+#   LC_ALL=C.UTF-8 ..... e2 80 94 / c3 a9   OK
+#   LC_ALL=en_US.UTF-8 . e2 80 94 / c3 a9   OK
+#   LC_ALL=C, POSIX, vide, ou NOM INCONNU : 5c 75 32 30 31 34 (« — » intact)
+#                                           et e9 (latin-1) au lieu de c3 a9
+# Le chemin obtenu n'existe pas, lint.sh --file ne le voit jamais, et le hook sort
+# 0 EN SILENCE sur toute note au titre accentue — la plupart d'un coffre
+# francophone, le separateur « — » de la convention de nommage suffisant a lui seul.
+#
+# Ce tableau est la raison pour laquelle le dechappement ne passe plus par « %b \u » :
+# « LC_ALL=C.UTF-8 », le premier correctif, N'EXISTE PAS SUR macOS — regle sur un nom
+# inconnu, bash retombe en C, donc dans la case cassee. Et « \uXXXX » n'existe dans le
+# printf de bash qu'a partir de la 4.2, quand macOS livre encore la 3.2. Le hook encode
+# donc lui-meme en UTF-8, en awk, et rend des echappements OCTAUX que printf pose a
+# l'octet pres sans consulter de locale.
+#
+# ⚠️ CE QUE LE TROISIEME CONTROLE NE PROUVE PAS. Il impose une locale inconnue par
+# l'ENVIRONNEMENT ; il ne peut pas faire disparaitre C.UTF-8 de CETTE machine, ni y
+# installer un bash 3.2. Mesure : l'ancienne forme, qui epinglait LC_ALL=C.UTF-8 juste
+# devant printf, le PASSE — son prefixe ecrase la locale hostile. Ce controle verrouille
+# donc une chose plus modeste, mais vraie et deja perdue une fois : le verdict du hook
+# ne depend pas de la locale ambiante, et il n'est pas vide. Les deux defauts macOS
+# ci-dessus restent, eux, non testables ici.
 #
 # Un silence, pas une erreur : aucune alerte ne l'aurait signale. C'est pour ca
 # que ce test existe, et pourquoi il verifie la SORTIE, jamais le seul code.
@@ -58,6 +77,21 @@ run() {
   return $?
 }
 
+# Le meme appel, mais sous une locale qui N'EXISTE PAS — ce que « C.UTF-8 » vaut
+# sur macOS. bash retombe alors en C, la case ou l'ancienne conversion cassait.
+#
+# Le rapport du hook sort sur STDERR (c'est son canal) : on garde donc 2>&1, et on
+# retire la seule ligne que bash y ajoute de son propre chef, l'avertissement
+# setlocale. Un « 2>/dev/null » jetterait le rapport avec l'avertissement et ferait
+# passer le test pour un echec — verifie, il l'a fait.
+run_locale_absente() {
+  printf '{"tool_name":"Write","tool_input":{"file_path":"%s"}}' "$1" \
+    | env "$VAR=$VAULT" LC_ALL=pas_une_locale.UTF-8 LC_CTYPE=pas_une_locale.UTF-8 LANG= \
+      bash "$HOOK" 2>&1
+  rc=$?
+  return $rc
+}
+
 fail=0
 
 out_plain=$(run "$plain"); rc_plain=$?
@@ -73,7 +107,7 @@ echo "-- chemin ECHAPPE (le cas du bug)      : exit=$rc_esc, $(printf '%s' "$out
 case "$out_esc" in
   *"LIEN CASSE"*) echo "   OK   le constat sort aussi" ;;
   *) echo "   FAIL SILENCE sur un chemin echappe — c'est exactement le bug du 04-08."
-     echo "        Verifie que le case \\u de brain-note-check.sh convertit sous LC_ALL=C.UTF-8."
+     echo "        Verifie que le case \\u de brain-note-check.sh convertit bien en octets."
      fail=1 ;;
 esac
 
@@ -81,6 +115,28 @@ if [ "$out_plain" = "$out_esc" ] && [ "$rc_plain" = "$rc_esc" ]; then
   echo "-- les deux ecritures donnent le MEME verdict : OK"
 else
   echo "-- les deux ecritures divergent : FAIL"
+  fail=1
+fi
+
+# Le filtrage se fait APRES la capture, jamais dans un tube : « $? » derriere un tube
+# est celui de grep, pas celui du hook, et la comparaison des codes ne dirait plus rien.
+raw_loc=$(run_locale_absente "$esc"); rc_loc=$?
+out_loc=$(printf '%s\n' "$raw_loc" | grep -v 'setlocale')
+echo "-- chemin ECHAPPE, LOCALE HOSTILE      : exit=$rc_loc, $(printf '%s' "$out_loc" | wc -c) octets"
+# Deux conditions, et la premiere n'est pas superflue : « meme verdict » seul est
+# satisfait par DEUX SILENCES. Mesure faite : sans le controle du contenu, ce bloc
+# annoncait OK sur une version deliberement cassee. Un controle qui ne peut pas
+# echouer ne prouve rien, c'est la lecon la plus chere de ce depot.
+#
+# Et le controle du contenu se fait en « case », pas en « ${var##motif} » : sur une
+# chaine VIDE, le retrait de motif rend vide lui aussi, donc « -z » repondait vrai —
+# la meme fausse reussite, deplacee d'un cran.
+loc_ok=0
+case "$out_loc" in *"LIEN CASSE"*) loc_ok=1 ;; esac
+if [ "$loc_ok" -eq 1 ] && [ "$out_loc" = "$out_esc" ] && [ "$rc_loc" = "$rc_esc" ]; then
+  echo "   OK   meme verdict qu'avec une locale valide, et non vide"
+else
+  echo "   FAIL verdict vide ou different sous locale hostile — c'est la panne du 04-08."
   fail=1
 fi
 

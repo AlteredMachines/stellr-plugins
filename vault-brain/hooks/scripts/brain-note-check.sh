@@ -48,18 +48,52 @@ fp=$(printf '%s' "$input" \
 [ -n "$fp" ] || exit 0
 
 # Dechappement JSON : antislashes Windows doubles, slashes echappes, puis \uXXXX si
-# present (les titres du coffre sont accentues — « Spec — Securite des acces » et consorts).
+# present (les titres du coffre sont accentues — « Spec — Securite des acces » et consorts,
+# et le separateur « — » de la convention de nommage en met un dans PRESQUE TOUS les noms).
 #
-# ⚠️ LC_ALL=C.UTF-8 n'est PAS decoratif, et son absence est une panne muette.
-# La conversion \uXXXX -> octets suit la LOCALE, et celle des hooks peut etre vide
-# (mesure du 04-08, bash 5.2.37 sous MSYS) : sans elle, « é » rend l'octet
-# latin-1 E9 au lieu de C3 A9, et « — » n'est PAS converti du tout. Le chemin
-# obtenu n'existe pas, lint.sh --file ne le voit jamais, et le hook sort 0 en
-# silence sur toute note au titre accentue — c'est-a-dire la plupart d'un coffre
-# francophone. Les deux sed, eux, sont corrects : « \\\\ » matche bien DEUX
-# antislashes et laisse « \uXXXX » intact. Re-mesure : bash tests/hook-escaped-path.sh
+# ⚠️ Ce dechappement est le point le plus fragile du hook, et chacune de ses pannes est
+# MUETTE : un chemin mal converti n'existe pas, lint.sh --file ne le voit jamais, le hook
+# sort 0 sans un mot. Trois choses l'ont deja casse ou le casseraient :
+#   1. la LOCALE. « printf '%b' » convertit \uXXXX selon elle, et celle des hooks peut
+#      etre vide : mesure du 04-08 sous MSYS, « é » rendait l'octet latin-1 E9 au lieu de
+#      C3 A9 et « — » n'etait pas converti du tout.
+#   2. « LC_ALL=C.UTF-8 », le correctif d'alors, n'existe PAS sur macOS : reglee sur un
+#      nom de locale inconnu, la variable retombe en C — donc au defaut 1.
+#   3. « \uXXXX » n'existe dans le printf de bash qu'a partir de la 4.2, et macOS livre
+#      encore la 3.2 : la sequence y ressortirait telle quelle.
+# D'ou la forme ci-dessous : awk encode lui-meme en UTF-8, en arithmetique pure, et rend
+# des echappements OCTAUX — que « printf %b » pose a l'octet pres, partout et sans jamais
+# consulter de locale. Aucune sequence mal formee n'est touchee : elle passe telle quelle,
+# comme avant. Les deux sed, eux, sont corrects : « \\\\ » matche bien DEUX antislashes et
+# laisse « \uXXXX » intact. Re-mesure : bash tests/hook-escaped-path.sh
 fp=$(printf '%s' "$fp" | sed -e 's|\\\\|/|g' -e 's|\\/|/|g')
-case "$fp" in *'\u'*) fp=$(LC_ALL=C.UTF-8 printf '%b' "$fp") ;; esac
+case "$fp" in *'\u'*)
+  fp=$(printf '%b' "$(printf '%s' "$fp" | awk -v bs='\\' '
+    function hexval(h,   i, c, n, v) {
+      if (length(h) != 4) return -1
+      v = 0
+      for (i = 1; i <= 4; i++) {
+        c = tolower(substr(h, i, 1)); n = index("0123456789abcdef", c) - 1
+        if (n < 0) return -1
+        v = v * 16 + n
+      }
+      return v
+    }
+    function oc(b) { return bs "0" sprintf("%03o", b) }
+    {
+      s = $0; out = ""
+      while ((i = index(s, bs "u")) > 0) {
+        cp = hexval(substr(s, i + 2, 4))
+        if (cp < 0) { out = out substr(s, 1, i + 1); s = substr(s, i + 2); continue }
+        out = out substr(s, 1, i - 1)
+        if (cp < 128)       out = out oc(cp)
+        else if (cp < 2048) out = out oc(192 + int(cp / 64)) oc(128 + cp % 64)
+        else                out = out oc(224 + int(cp / 4096)) oc(128 + int(cp / 64) % 64) oc(128 + cp % 64)
+        s = substr(s, i + 6)
+      }
+      printf "%s", out s
+    }')") ;;
+esac
 
 # lint.sh --file porte tous les filtres (hors coffre, hors .md, _meta/, _Inbox/, .trash/)
 # et toutes les exemptions (une MOC n'a legitimement ni statut/, ni date, ni callout).

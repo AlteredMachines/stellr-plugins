@@ -177,6 +177,15 @@ les hooks se chargent.
 - Les filtres `find -not -path` échouent en silence avec des chemins Windows
   absolus sous MSYS : toujours `cd` dans le coffre et utiliser des chemins
   relatifs.
+- **Aucune extension GNU.** Le plugin tourne aussi sur macOS, dont les outils
+  sont ceux de BSD et dont `/bin/bash` est encore en 3.2. Sont donc proscrits, y
+  compris dans les commandes que la documentation fait taper : `find -printf`,
+  `date -d`, `sed -i` sans suffixe, `grep -P`, `readlink -f`, `stat -c`,
+  `mktemp -d` sans gabarit, `printf '%b'` sur `\uXXXX`, et toute dépendance à une
+  locale nommée (`C.UTF-8` n'existe pas sur macOS). Les mêmes calculs passent par
+  de l'arithmétique en `awk` POSIX, qui ne demande rien au système. Ces
+  constructions-là échouent **sans bruit** : la mesure disparaît, le rapport
+  reste vert, et c'est le mode de défaillance le plus cher de ce dépôt.
 
 ## Provenance
 
