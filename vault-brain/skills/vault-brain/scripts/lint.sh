@@ -332,7 +332,7 @@ if [ "$MODE" = "--file" ]; then
        "$REL" > "$WORK/sec.txt" 2>/dev/null; then
     while IFS= read -r s; do
       [ -n "$s" ] || continue
-      echo "SECRET EN CLAIR : ligne ${s%%:*}. Ne jamais ecrire la valeur d'un secret — seulement quoi et ou (Vaultwarden, Vercel...)." >> "$WORK/out.txt"
+      echo "SECRET EN CLAIR : ligne ${s%%:*}. Ne jamais ecrire la valeur d'un secret — seulement quoi et ou (un gestionnaire de mots de passe, un hebergeur...)." >> "$WORK/out.txt"
     done < "$WORK/sec.txt"
   fi
 

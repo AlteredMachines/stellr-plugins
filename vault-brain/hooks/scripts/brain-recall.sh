@@ -56,7 +56,7 @@ find . -name '*.md' \
   -not -path './_meta/*' -not -path './.trash/*' -not -path './.obsidian/*' -print0 2>/dev/null \
   | xargs -0 awk '
       # Un titre du coffre s ecrit « Type — Sujet ». Cite dans une phrase, il apparait presque
-      # toujours par SEGMENT (« la grille tarifaire »), jamais en entier — do nc chaque
+      # toujours par SEGMENT (« la grille tarifaire »), jamais en entier — donc chaque
       # segment du tiret cadratin devient une cible a son tour, des 6 caracteres.
       function segments(name, path,   k, m, parts, s) {
         m = split(name, parts, "—")
