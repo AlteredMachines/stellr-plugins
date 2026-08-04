@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-# Coffre Stellr = second cerveau. Configurable via VAULT_BRAIN_PATH.
+# Le coffre Obsidian de l'utilisateur = second cerveau. Configurable via VAULT_BRAIN_PATH.
 VAULT="${VAULT_BRAIN_PATH:-}"
 if [ -z "$VAULT" ]; then
   echo "[vault-brain] VAULT_BRAIN_PATH n'est pas definie : la memoire du coffre est inactive."

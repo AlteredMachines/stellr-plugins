@@ -47,14 +47,14 @@ Contenu dense, listes, tableaux, code si besoin.
 
 Le style vient du coffre : clé `nommage` de `brain-conf` (`title-case-fr`, `title-case-en`, `libre`). Le lint ne signale un écart que si `nommage-controle` vaut `on`.
 
-- **`title-case-fr` / `title-case-en`** : titre lisible, **séparateur tiret cadratin `—`** entre le type et le sujet — `Spec — Securite Hermes.md`. Parenthèses pour le contexte. **Jamais de slug kebab-case** (`guide-setup.md` est interdit) ; le kebab-case reste réservé aux tags.
+- **`title-case-fr` / `title-case-en`** : titre lisible, **séparateur tiret cadratin `—`** entre le type et le sujet — `Spec — Securite des acces.md`. Parenthèses pour le contexte. **Jamais de slug kebab-case** (`guide-setup.md` est interdit) ; le kebab-case reste réservé aux tags.
 - **`libre`** : aucune contrainte imposée. Suis ce que font les notes voisines.
 
 Dans tous les cas, respecte les majuscules des noms propres tels que le coffre les écrit déjà.
 
 ### L'unique exception : les livrables de skills (`Output-<skill>/`)
 
-Les skills qui produisent un rapport (`stellr-lead`, `stellr-launch`...) le deposent dans le coffre pour qu'il se lise dans Obsidian, sous `Output-<skill>/` — par exemple `Output-stellr-lead/leads-<secteur>-<zone>-<date>-v<N>.md`.
+Les skills qui produisent un rapport le deposent dans le coffre pour qu'il se lise dans Obsidian, sous `Output-<skill>/` — par exemple `Output-<skill>/<sujet>-<date>-v<N>.md`.
 
 **Leur nom reste en kebab-case, et c'est voulu.** Ce n'est pas un titre, c'est un identifiant machine impose par la skill qui l'ecrit, et le suffixe **`-v{N}` est le mecanisme qui garantit qu'un nouveau run cree une version au lieu d'ecraser la precedente**. Renommer en Title Case casserait cette garantie de non-perte. Entre deux conventions, celle qui protege une donnee l'emporte sur celle qui la range.
 

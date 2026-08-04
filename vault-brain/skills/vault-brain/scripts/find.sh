@@ -1,5 +1,5 @@
 #!/bin/bash
-# Recherche dans le coffre Stellr — frontmatter d'abord, contenu ensuite.
+# Recherche dans le coffre — frontmatter d'abord, contenu ensuite.
 #
 # Pourquoi ce script : les titres du coffre portent accents et tirets cadratins, ce qui
 # rend les incantations grep penibles a reinventer a chaque session (quoting Windows).
@@ -40,7 +40,7 @@ esac
 # « -- » seul laisserait zero terme, et zero terme fait matcher TOUT le coffre.
 [ $# -ge 1 ] || { echo "Usage : find.sh <terme> [terme2 ...]"; exit 1; }
 
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/stellr-find.XXXXXX")
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/vault-brain-find.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 
 find . -name '*.md' \

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Hook Stop du coffre Stellr — rappel de consignation memoire, ANTI-BOUCLE deterministe.
+# Hook Stop du coffre — rappel de consignation memoire, ANTI-BOUCLE deterministe.
 #
 # Pourquoi un command hook et pas un prompt hook :
 #   Un hook Stop de type "prompt" ne fait qu'une evaluation oui/non ; pour declencher une
@@ -60,6 +60,6 @@ if [ "$hot_words" -gt "$HOT_BUDGET_WORDS" ]; then
 fi
 
 # --- Injecte UN rappel discret, non bloquant. Pas de guillemets doubles dans le message. ---
-MSG="[vault-brain] Rappel de fin de session (emis une seule fois). Si cette session a produit un travail, une decision ou une info notable, mets a jour le hot cache du coffre Stellr via la skill vault-brain : rafraichis _meta/hot.md et ajoute une ligne datee a _meta/log.md, sans jamais creer de note automatiquement. $BUDGET_NOTE Sinon, ne touche a rien et termine SANS commenter ce rappel ni ecrire de ligne de remplissage."
+MSG="[vault-brain] Rappel de fin de session (emis une seule fois). Si cette session a produit un travail, une decision ou une info notable, mets a jour le hot cache du coffre via la skill vault-brain : rafraichis _meta/hot.md et ajoute une ligne datee a _meta/log.md, sans jamais creer de note automatiquement. $BUDGET_NOTE Sinon, ne touche a rien et termine SANS commenter ce rappel ni ecrire de ligne de remplissage."
 printf '{"hookSpecificOutput":{"hookEventName":"Stop","additionalContext":"%s"},"suppressOutput":true}\n' "$MSG"
 exit 0

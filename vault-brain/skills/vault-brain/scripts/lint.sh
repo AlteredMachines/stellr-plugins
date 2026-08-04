@@ -1,5 +1,5 @@
 #!/bin/bash
-# Lint du coffre Stellr — mesures brutes, zero jugement.
+# Lint du coffre — mesures brutes, zero jugement.
 #
 # Ce script MESURE ; Claude INTERPRETE. Il sort des sections de rapport brut que la
 # skill vault-brain met en forme et arbitre (ex. : les MOC sans statut/ sont legitimes,
@@ -69,15 +69,15 @@ if [ ! -d "$VAULT" ]; then
   exit 1
 fi
 
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/stellr-lint.XXXXXX")
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/vault-brain-lint.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 
 cd "$VAULT" || exit 1
 
 # --- Conventions du coffre (optionnel) -------------------------------------
 # Le fichier fait autorite s'il existe ; absent, on degrade en NEUTRE : aucun
-# arbre impose, aucun controle de nommage. Ne jamais retomber sur les valeurs
-# STELLR — ce serait garder le hardcode sous un autre nom.
+# arbre impose, aucun controle de nommage. Ne jamais retomber sur les conventions
+# d'un autre coffre — ce serait garder le hardcode sous un autre nom.
 CONF_FILE="Conventions/Conventions du coffre.md"
 CONF_RAW=""
 if [ -f "$CONF_FILE" ]; then
@@ -128,9 +128,9 @@ $CONF_RAW
 EOF
 
 # Les cinq defauts sont NEUTRES et vivent ICI, a un seul endroit (ils etaient dupliques
-# entre --conf et --status). Jamais les valeurs STELLR : ce serait garder le hardcode
-# sous un autre nom. Une cle presente mais vide retombe sur le defaut ; sa SOURCE reste
-# « coffre », la ligne ayant bien ete lue.
+# entre --conf et --status). Jamais les conventions d'un autre coffre : ce serait garder
+# le hardcode sous un autre nom. Une cle presente mais vide retombe sur le defaut ;
+# sa SOURCE reste « coffre », la ligne ayant bien ete lue.
 NOMMAGE="${CONF_nommage:-libre}"
 NOMMAGE_CONTROLE="${CONF_nommage_controle:-off}"
 GRANULARITE="${CONF_granularite:-substantielle}"
@@ -231,11 +231,11 @@ if [ "$MODE" = "--file" ]; then
   grep -q '^type/moc$' "$WORK/note_tags.txt" && IS_MOC=1
   case "$REL" in _MOC/*) IS_MOC=1 ;; esac
 
-  # Meme logique d'exemption que les MOC, pour les LIVRABLES de skills (stellr-lead,
-  # stellr-launch...) deposes dans Output-<skill>/ : ce sont des notes du coffre par
-  # commodite de lecture dans Obsidian, pas des notes de savoir.
+  # Meme logique d'exemption que les MOC, pour les LIVRABLES de skills deposes dans
+  # Output-<skill>/ : ce sont des notes du coffre par commodite de lecture dans
+  # Obsidian, pas des notes de savoir.
   # Leur nom est un IDENTIFIANT MACHINE impose par la skill qui les ecrit
-  # (« <sujet>-<zone>-<date>-v<N> »), et le suffixe -v{N} est precisement ce qui
+  # (« <sujet>-<date>-v<N> »), et le suffixe -v{N} est precisement ce qui
   # garantit qu'un re-run cree une version au lieu d'ecraser la precedente. Imposer
   # le Title Case casserait ce versionnage : c'est la convention du coffre qui cede
   # ici, parce que l'autre porte une garantie de non-perte.

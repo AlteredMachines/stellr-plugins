@@ -48,7 +48,7 @@ fp=$(printf '%s' "$input" \
 [ -n "$fp" ] || exit 0
 
 # Dechappement JSON : antislashes Windows doubles, slashes echappes, puis \uXXXX si
-# present (les titres du coffre sont accentues — « Spec — Securite Hermes » et consorts).
+# present (les titres du coffre sont accentues — « Spec — Securite des acces » et consorts).
 fp=$(printf '%s' "$fp" | sed -e 's|\\\\|/|g' -e 's|\\/|/|g')
 case "$fp" in *'\u'*) fp=$(printf '%b' "$fp") ;; esac
 

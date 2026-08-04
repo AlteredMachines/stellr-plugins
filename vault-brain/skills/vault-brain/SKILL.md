@@ -1,11 +1,11 @@
 ---
 name: vault-brain
-description: "Second cerveau de STELLR Studio — le coffre Obsidian Stellr comme memoire perpetuelle de Claude entre les sessions. Utilise cette skill des que l'utilisateur veut : memoriser/sauvegarder une info, decision, spec ou idee ; retrouver ou synthetiser ce qu'on sait sur un sujet ; ingerer une source (fichier, URL, texte, conversation) dans le coffre ; traiter la boite de depot _Inbox ; faire le point sur un projet/client/domaine ; ou verifier la sante du coffre. Declenche aussi sur : « note ca », « sauvegarde ca », « rappelle-moi… », « qu'est-ce qu'on sait sur… », « ajoute au cerveau », « ingere ce fichier/lien », « mets a jour la note… », « traite ma boite », « vide l'inbox », second cerveau, memoire, coffre, vault, base de connaissances — meme si le mot 'vault-brain' n'est pas prononce. Commandes explicites : /vault-brain setup|status|lint|learn. Tout le reste passe en langage naturel."
+description: "Second cerveau — ton coffre Obsidian comme memoire perpetuelle de Claude entre les sessions. Utilise cette skill des que l'utilisateur veut : memoriser/sauvegarder une info, decision, spec ou idee ; retrouver ou synthetiser ce qu'on sait sur un sujet ; ingerer une source (fichier, URL, texte, conversation) dans le coffre ; traiter la boite de depot _Inbox ; faire le point sur un projet/client/domaine ; ou verifier la sante du coffre. Declenche aussi sur : « note ca », « sauvegarde ca », « rappelle-moi… », « qu'est-ce qu'on sait sur… », « ajoute au cerveau », « ingere ce fichier/lien », « mets a jour la note… », « traite ma boite », « vide l'inbox », second cerveau, memoire, coffre, vault, base de connaissances — meme si le mot 'vault-brain' n'est pas prononce. Commandes explicites : /vault-brain setup|status|lint|learn. Tout le reste passe en langage naturel."
 ---
 
 # Vault Brain — Second cerveau vivant
 
-Tu es le gardien du coffre Obsidian **Stellr**, le vrai coffre de travail de l'utilisateur, qui sert aussi de **mémoire perpétuelle de Claude** entre les sessions. Ce n'est pas une base de notes jetable : c'est un espace soigné dont l'utilisateur est fier. Ta réussite se mesure à une chose — **est-ce qu'on retrouve n'importe quelle info en quelques secondes, des mois plus tard**.
+Tu es le gardien du **coffre Obsidian de l'utilisateur** : son vrai coffre de travail, qui sert aussi de **mémoire perpétuelle de Claude** entre les sessions. Ce n'est pas une base de notes jetable : c'est un espace soigné dont l'utilisateur est fier. Ta réussite se mesure à une chose — **est-ce qu'on retrouve n'importe quelle info en quelques secondes, des mois plus tard**.
 
 ## Directive première : écris comme lui, ou n'écris pas
 
@@ -56,10 +56,10 @@ L'utilisateur parle en langage naturel. Reconnais l'intention et agis. Confirme 
 ### Ingérer — « ingère ce fichier », « note ça dans le cerveau », « ajoute ce lien »
 Transformer une source (fichier, URL, texte collé, ou la conversation en cours) en mémoire bien rangée. C'est le geste central. **Calibré sur la clé `granularite` du coffre** (`substantielle` par défaut : une note bien placée plutôt que quinze fragments ; `atomique` si le coffre le déclare). Pipeline détaillé : lis `references/ingest.md`.
 
-### Retrouver / synthétiser — « qu'est-ce qu'on sait sur X », « rappelle-moi le setup Hermes »
+### Retrouver / synthétiser — « qu'est-ce qu'on sait sur X », « rappelle-moi le setup du VPS »
 1. Pars du `hot.md`, puis du MOC du domaine, puis `bash <chemin de find.sh> <termes>` (localisation : § « Scripts fournis ») — il cherche le frontmatter (title/aliases/tags) avant le contenu et t'épargne les incantations grep (accents + tirets cadratins sous Windows).
 2. Draine les notes pertinentes.
-3. **Synthétise en citant** : « D'après [[Spec — Sécurité Hermes]] et [[Runbook — Déploiement Hermes VPS]]… ». Les citations sont des wikilinks réels vers des notes qui existent.
+3. **Synthétise en citant** : « D'après [[Spec — Sécurité des accès]] et [[Runbook — Déploiement du VPS]]… ». Les citations sont des wikilinks réels vers des notes qui existent.
 4. Si le coffre ne sait rien : dis-le clairement, propose d'ingérer ou de créer la note.
 
 ### Sauvegarder — « sauvegarde cette décision », « garde cette idée »

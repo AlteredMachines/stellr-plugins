@@ -1,6 +1,6 @@
 # Learning — vault-brain
 
-Journal d'auto-amélioration de la skill, sur le modèle prouvé de `stellr-launch`, `stellr-lead` et `stellr-council`. **Anonymiser tout détail client** — ce fichier est publié avec la skill ; le détail vit dans `_meta/log.md` du coffre.
+Journal d'auto-amélioration de la skill, sur un modèle éprouvé : une entrée par leçon, promue en règle à la troisième occurrence. **Anonymiser tout détail client** — ce fichier est publié avec la skill ; le détail vit dans `_meta/log.md` du coffre.
 
 **Différence avec les autres skills** : vault-brain n'a pas de « runs » discrets — elle tourne à chaque session, via les hooks et les gestes. Les entrées sont donc **événementielles**, pas par run. Consigner une leçon quand l'un de ces déclencheurs se produit :
 
@@ -31,7 +31,7 @@ Journal d'auto-amélioration de la skill, sur le modèle prouvé de `stellr-laun
 
 ## 2026-07-27 — Résolution des liens sans les aliases = faux positifs
 
-- **Déclencheur** : faux positif de lint. En vérifiant les liens à la main, `[[Audit SEO — Site Stellr]]` a été déclaré cassé alors que c'est un **alias déclaré** d'une note existante.
+- **Déclencheur** : faux positif de lint. En vérifiant les liens à la main, `[[Audit SEO — Site vitrine]]` a été déclaré cassé alors que c'est un **alias déclaré** d'une note existante.
 - **Ce qui s'est passé** : la vérification comparait les wikilinks aux seuls noms de fichiers. Or le coffre comptait ce jour-là **206 cibles valides pour 65 fichiers** — les aliases représentent plus de la moitié des cibles légitimes.
 - **Cause** : aucun outillage — le lint était réécrit à la main à chaque passage, et la version du jour avait oublié les aliases.
 - **Correctif candidat** : un script de lint fourni avec la skill, résolvant fichiers + aliases + pièces jointes, et retirant les spans de code inline avant extraction (un `[[wikilink]]` cité en exemple n'est pas un lien).
@@ -113,7 +113,7 @@ Journal d'auto-amélioration de la skill, sur le modèle prouvé de `stellr-laun
 ## 2026-08-03 — Une doctrine qui suppose un outil tiers ne peut pas être la règle par défaut d'une skill distribuée
 
 - **Déclencheur** : l'utilisateur a corrigé un réflexe de conception, en tranchant l'architecture du pont coffre ↔ hub.
-- **Ce qui s'est passé** : la décision « `hot.md` lâche ses listes d'actions » allait être écrite dans `vault-brain`. Or elle n'a de sens **qu'avec une file de tâches en face** ; `vault-brain` est installée chez des tiers, où ce serait une perte sèche — on retire les actions sans rien mettre à la place. Arbitrage : `vault-brain` ne bouge pas et garde sa règle par défaut, un plugin séparé (`stellr-bridge`) la surcharge sur le poste concerné.
+- **Ce qui s'est passé** : la décision « `hot.md` lâche ses listes d'actions » allait être écrite dans `vault-brain`. Or elle n'a de sens **qu'avec une file de tâches en face** ; `vault-brain` est installée chez des tiers, où ce serait une perte sèche — on retire les actions sans rien mettre à la place. Arbitrage : `vault-brain` ne bouge pas et garde sa règle par défaut, un plugin séparé — propre au poste qui possède la file — la surcharge là où elle a un sens.
 - **Cause** : réflexe d'écrire dans la skill ce qui est vrai **de ce poste**. La skill est distribuée ; son SKILL.md est le seul fichier que ses utilisateurs lisent, et il n'a aucun moyen de dire « sauf chez vous ».
 - **Correctif candidat** : avant d'inscrire une règle dans `SKILL.md`, se demander ce qu'elle donne **sans** l'outil qui la motive. Si la réponse est « une perte », la règle appartient à une surcharge, pas au socle. Ne pas coder de règle dépendante d'un hub, d'un chemin de machine ou d'un service local.
 - **Statut** : candidate (1 occurrence).

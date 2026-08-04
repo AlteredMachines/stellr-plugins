@@ -65,7 +65,7 @@ Ton travail commence après :
 ## Format du rapport
 
 ```
-# Lint coffre Stellr — AAAA-MM-JJ
+# Lint du coffre — AAAA-MM-JJ
 
 Notes scannées : N (mesure lint.sh)
 

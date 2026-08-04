@@ -42,7 +42,7 @@ prompt=$(printf '%s' "$input" \
 case "$prompt" in /*) exit 0 ;; esac
 [ ${#prompt} -ge 12 ] || exit 0
 
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/stellr-recall.XXXXXX") || exit 0
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/vault-brain-recall.XXXXXX") || exit 0
 trap 'rm -rf "$WORK"' EXIT
 
 # Dechappement minimal : on ne cherche que des sous-chaines, pas besoin de plus.
@@ -55,7 +55,7 @@ cd "$VAULT" || exit 0
 find . -name '*.md' \
   -not -path './_meta/*' -not -path './.trash/*' -not -path './.obsidian/*' -print0 2>/dev/null \
   | xargs -0 awk '
-      # Un titre Stellr s ecrit « Type — Sujet ». Cite dans une phrase, il apparait presque
+      # Un titre du coffre s ecrit « Type — Sujet ». Cite dans une phrase, il apparait presque
       # toujours par SEGMENT (« la grille tarifaire »), jamais en entier — do nc chaque
       # segment du tiret cadratin devient une cible a son tour, des 6 caracteres.
       function segments(name, path,   k, m, parts, s) {
@@ -87,7 +87,7 @@ find . -name '*.md' \
 # La frontiere evite qu'une cible courte (« CRM », « n8n ») ne matche a l interieur d un
 # autre mot. tolower + index : voir l en-tete, grep -iF est interdit sur cette machine.
 awk -v pf="$WORK/prompt.txt" -v minlen="$MIN_TARGET_LEN" '
-  # Les titres du coffre sont accentues, les messages rarement (« securite Hermes »).
+  # Les titres du coffre sont accentues, les messages rarement (« securite des acces »).
   # Sans ce repli, le rappel ratait justement les notes les mieux nommees.
   # Une substitution par caractere, jamais une classe [éèê] : sous MSYS, awk raisonne en
   # OCTETS et une classe de caracteres multi-octets y devient un ensemble d octets faux.
@@ -139,9 +139,9 @@ awk -v pf="$WORK/prompt.txt" -v minlen="$MIN_TARGET_LEN" '
 
 echo "[vault-brain] Le coffre porte deja des notes sur ce qui vient d'etre cite :"
 # Le wikilink affiche est TOUJOURS le nom reel de la note, jamais la chaine qui a matche :
-# celle-ci peut etre un alias ou un segment de titre (« Securite Hermes » pour « Spec —
-# Securite Hermes »). Sortir la cible brute produirait des [[liens]] que le lint compterait
-# ensuite comme casses — la skill se serait fabrique sa propre dette.
+# celle-ci peut etre un alias ou un segment de titre (« Securite des acces » pour
+# « Spec — Securite des acces »). Sortir la cible brute produirait des [[liens]] que le
+# lint compterait ensuite comme casses — la skill se serait fabrique sa propre dette.
 while IFS=$'\t' read -r _len matched path; do
   base="${path##*/}"; base="${base%.md}"
   if [ "$matched" = "$base" ]; then
