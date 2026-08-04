@@ -63,9 +63,26 @@ fp=$(printf '%s' "$input" \
 #      encore la 3.2 : la sequence y ressortirait telle quelle.
 # D'ou la forme ci-dessous : awk encode lui-meme en UTF-8, en arithmetique pure, et rend
 # des echappements OCTAUX — que « printf %b » pose a l'octet pres, partout et sans jamais
-# consulter de locale. Aucune sequence mal formee n'est touchee : elle passe telle quelle,
-# comme avant. Les deux sed, eux, sont corrects : « \\\\ » matche bien DEUX antislashes et
-# laisse « \uXXXX » intact. Re-mesure : bash tests/hook-escaped-path.sh
+# consulter de locale. Les deux sed, eux, sont corrects : « \\\\ » matche bien DEUX
+# antislashes et laisse « \uXXXX » intact. Re-mesure : bash tests/hook-escaped-path.sh
+#
+# ⚠️ PAIRES DE SUBSTITUTION. Un caractere hors du plan multilingue de base (emoji, CJK
+# etendu) s'ecrit en JSON par DEUX \uXXXX. Les traiter separement rend six octets de
+# CESU-8 la ou UTF-8 en veut quatre : « 😀 » sortait « ed a0 bd ed b8 80 » au lieu de
+# « f0 9f 98 80 ». Sous Windows ca resolvait PAR ACCIDENT — le systeme de fichiers est
+# en UTF-16 et recompose les deux moities — mais sur macOS et Linux, ou le nom de
+# fichier est une suite d'octets, six ne valent pas quatre : fichier introuvable, hook
+# muet. Le substitut haut est donc lu avec celui qui le suit, et recompose.
+#
+# Un substitut ISOLE (haut sans bas, ou bas sans haut) n'est representable en UTF-8 par
+# rien : il prend la meme sortie qu'une sequence mal formee, c'est-a-dire qu'il passe
+# tel quel. La boucle avance de toute facon au-dela du « \u », donc elle termine.
+#
+# ⚠️ Ce « passe tel quel » vaut pour CET awk, pas pour le pipeline : sur bash >= 4.2, le
+# « printf %b » en aval interprete encore a sa facon ce qu'il reconnait — « \u12g » y
+# devient l'octet 0x12 suivi de « g », « \ub » une tabulation verticale. Inchange par
+# rapport a avant, et sans consequence : un chemin mal echappe n'existe pas, quelle que
+# soit la facon dont il est mal echappe.
 fp=$(printf '%s' "$fp" | sed -e 's|\\\\|/|g' -e 's|\\/|/|g')
 case "$fp" in *'\u'*)
   fp=$(printf '%b' "$(printf '%s' "$fp" | awk -v bs='\\' '
@@ -80,16 +97,25 @@ case "$fp" in *'\u'*)
       return v
     }
     function oc(b) { return bs "0" sprintf("%03o", b) }
+    function utf8(c) {
+      if (c < 128)   return oc(c)
+      if (c < 2048)  return oc(192 + int(c / 64)) oc(128 + c % 64)
+      if (c < 65536) return oc(224 + int(c / 4096)) oc(128 + int(c / 64) % 64) oc(128 + c % 64)
+      return oc(240 + int(c / 262144)) oc(128 + int(c / 4096) % 64) oc(128 + int(c / 64) % 64) oc(128 + c % 64)
+    }
     {
       s = $0; out = ""
       while ((i = index(s, bs "u")) > 0) {
+        n = 6
         cp = hexval(substr(s, i + 2, 4))
+        if (cp >= 55296 && cp <= 56319) {
+          lo = (substr(s, i + 6, 2) == bs "u") ? hexval(substr(s, i + 8, 4)) : -1
+          if (lo >= 56320 && lo <= 57343) { cp = 65536 + (cp - 55296) * 1024 + (lo - 56320); n = 12 }
+          else cp = -1
+        } else if (cp >= 56320 && cp <= 57343) cp = -1
         if (cp < 0) { out = out substr(s, 1, i + 1); s = substr(s, i + 2); continue }
-        out = out substr(s, 1, i - 1)
-        if (cp < 128)       out = out oc(cp)
-        else if (cp < 2048) out = out oc(192 + int(cp / 64)) oc(128 + cp % 64)
-        else                out = out oc(224 + int(cp / 4096)) oc(128 + int(cp / 64) % 64) oc(128 + cp % 64)
-        s = substr(s, i + 6)
+        out = out substr(s, 1, i - 1) utf8(cp)
+        s = substr(s, i + n)
       }
       printf "%s", out s
     }')") ;;

@@ -43,13 +43,21 @@ VAR=VAULT_BRAIN_PATH
 VAULT=$(mktemp -d "${TMPDIR:-/tmp}/hook-escaped.XXXXXX") || exit 1
 trap 'rm -rf "$VAULT"' EXIT
 
-# Un coffre minimal. La note porte un titre accentue ET un tiret cadratin — les
-# deux classes que la conversion doit franchir — plus un defaut que lint.sh sait
-# voir : un wikilink vers une note inexistante.
+# Un coffre minimal, plus un defaut que lint.sh sait voir : un wikilink vers une
+# note inexistante.
+#
+# ⚠️ LE NOM DE LA NOTE EST LA SONDE, et il exerce LES QUATRE longueurs d'encodage —
+# c'est tout ce qui separe ce test d'un test qui ne prouve rien :
+#   1 octet  « - »  (-)   2 octets « é » « è » (é è)
+#   3 octets « — »  (—)   4 octets « 😀 » (😀, PAIRE de substitution)
+# Mesure : sans le « - », muter oc(cp) en oc(cp+1) dans la branche ASCII de
+# l'encodeur PASSAIT le test — aucune sequence sous U+0080 n'etait exercee. Sans
+# l'emoji, la branche 4 octets et la recomposition de paire n'auraient aucune
+# couverture. Si tu alleges ce nom, tu rouvres ces trous.
 mkdir -p "$VAULT/Conventions"
-cat > "$VAULT/Spec — Sécurité des accès.md" <<'FIN'
+cat > "$VAULT/Spec — Sécurité 😀 des accès - v2.md" <<'FIN'
 ---
-title: "Spec — Sécurité des accès"
+title: "Spec — Sécurité 😀 des accès - v2"
 tags:
   - type/spec
   - statut/reference
@@ -58,7 +66,7 @@ date: 2026-08-04
 
 > [!info] Note de test du hook, jetable.
 
-# Spec — Sécurité des accès
+# Spec — Sécurité 😀 des accès - v2
 
 ← [[Carte qui n existe pas]]
 FIN
@@ -68,8 +76,8 @@ BS=$(printf '\134')
 
 # Deux ecritures du MEME chemin : celle d'un client qui echappe (JSON Windows)
 # et celle d'un client qui n'echappe pas. Les deux doivent donner le meme verdict.
-esc="${abs}/Spec ${BS}u2014 S${BS}u00e9curit${BS}u00e9 des acc${BS}u00e8s.md"
-plain="${abs}/Spec — Sécurité des accès.md"
+esc="${abs}/Spec ${BS}u2014 S${BS}u00e9curit${BS}u00e9 ${BS}ud83d${BS}ude00 des acc${BS}u00e8s ${BS}u002d v2.md"
+plain="${abs}/Spec — Sécurité 😀 des accès - v2.md"
 
 run() {
   printf '{"tool_name":"Write","tool_input":{"file_path":"%s"}}' "$1" \
