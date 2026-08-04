@@ -19,13 +19,15 @@ Faites-en donc une copie, ou mettez-le sous git, **avant** de lancer `setup`. Le
 **Dans un terminal** — pas dans la conversation Claude Code :
 
 ```
-claude plugin marketplace add AlteredMachines/vault-brain
-claude plugin install vault-brain@vault-brain
+claude plugin marketplace add AlteredMachines/stellr-plugins
+claude plugin install vault-brain@stellr
 ```
 
 La première commande déclare ce dépôt comme source de plugins ; la seconde installe celui qu'il contient.
 
-⚠️ **Le dépôt doit vous être accessible.** `marketplace add` fait un clone git. Si `AlteredMachines/vault-brain` est privé et que votre compte GitHub n'y a pas été invité, la commande échoue sur une erreur git brute — du genre `repository not found` — qui ne vous dira pas que le problème est un droit d'accès. Le dépôt doit donc être public, ou vous devez avoir été invité dessus.
+⚠️ **Le suffixe est le nom du *marketplace*, pas celui du dépôt.** Le dépôt s'appelle `stellr-plugins`, le marketplace `stellr` — c'est le champ `name` du manifeste qui fait foi, et c'est lui qu'attend `install`.
+
+⚠️ **Le dépôt doit vous être accessible.** `marketplace add` fait un clone git. S'il est privé et que votre compte GitHub n'y a pas été invité, la commande échoue sur une erreur git brute — du genre `repository not found` — qui ne vous dira pas que le problème est un droit d'accès.
 
 **Vérifiez que ça a pris**, dans le même terminal :
 
@@ -33,7 +35,7 @@ La première commande déclare ce dépôt comme source de plugins ; la seconde i
 claude plugin list
 ```
 
-La liste doit contenir une entrée `vault-brain@vault-brain` avec `Status: ✔ enabled`. Si elle n'y est pas, inutile d'aller plus loin : c'est l'une des deux commandes ci-dessus qui a échoué, et c'est son message d'erreur qu'il faut lire.
+La liste doit contenir une entrée `vault-brain@stellr` avec `Status: ✔ enabled`. Si elle n'y est pas, inutile d'aller plus loin : c'est l'une des deux commandes ci-dessus qui a échoué, et c'est son message d'erreur qu'il faut lire.
 
 **Ne redémarrez pas encore Claude Code.** L'étape suivante se lit elle aussi au démarrage d'une session : en la faisant maintenant, un seul redémarrage suffit pour les deux.
 

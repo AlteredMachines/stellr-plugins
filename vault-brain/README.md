@@ -4,8 +4,8 @@ Mémoire perpétuelle pour Claude Code, adossée à un coffre Obsidian. Le coffr
 *est* le second cerveau — vault-brain le lit et l'écrit directement, selon les
 conventions du coffre lui-même, et préfère ne rien écrire plutôt qu'encombrer.
 
-Installation : `claude plugin marketplace add AlteredMachines/vault-brain`, puis
-`claude plugin install vault-brain@vault-brain`. Le [README racine](../README.md)
+Installation : `claude plugin marketplace add AlteredMachines/stellr-plugins`, puis
+`claude plugin install vault-brain@stellr`. Le [README racine](../README.md)
 déroule toute la mise en route — prérequis Obsidian, `VAULT_BRAIN_PATH`, premier
 geste.
 
