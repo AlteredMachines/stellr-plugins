@@ -180,6 +180,5 @@ les hooks se chargent.
 
 ## Provenance
 
-Dérivé de `AlteredMachines/altered-claude-skills` @ `ee4f12a` (2026-08-04). Les
-correctifs de fond se portent des deux côtés — il n'y a pas de synchronisation
-automatique.
+Dérivé d'un plugin interne, révision `ee4f12a` (2026-08-04). Les correctifs de
+fond se portent des deux côtés — il n'y a pas de synchronisation automatique.

@@ -13,11 +13,19 @@ Le critère est le **nombre de notes de savoir** du coffre. Ne le compte pas à 
 **D'abord, localise le script** — son chemin dépend de l'installation, et il n'est jamais dans le dossier courant de la session :
 
 ```bash
-LINT=$(find ~/.claude/plugins -name lint.sh -path '*vault-brain*' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
-if [ -n "$LINT" ]; then echo "$LINT" && bash "$LINT" --status; else echo "INTROUVABLE : aucun lint.sh de vault-brain sous ~/.claude/plugins — le plugin est-il installe ?"; fi
+LINT=$(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" -name lint.sh -path '*vault-brain*' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+if [ -n "$LINT" ]; then echo "$LINT" && bash "$LINT" --status; else echo "INTROUVABLE la ou les plugins s'installent — elargis : find ~ -name lint.sh -path '*vault-brain*' 2>/dev/null | head"; fi
 ```
 
 ⚠️ Le test `[ -n "$LINT" ]` n'est pas de la coquetterie : sans lui, un coffre où la recherche ne trouve rien affiche `INTROUVABLE` **puis** `bash: : No such file or directory` et un code de sortie 127 — deux messages contradictoires sur la toute première ligne qu'on demande de taper.
+
+**La racine cherchée n'est pas supposée, elle est déduite.** `${CLAUDE_CONFIG_DIR:-$HOME/.claude}` suit une configuration déplacée si elle l'est, et retombe sur l'emplacement par défaut sinon. Elle est volontairement plus large que `~/.claude/plugins` : une seule racine qui couvre tout ce qui vit sous la configuration vaut mieux qu'une liste de chemins devinés, et elle ne coûte rien — mesuré le 2026-08-04 sur un plugin comparable et déjà installé, **0,6 s pour 10 copies trouvées**, sous `plugins/marketplaces/` comme sous `plugins/cache/`.
+
+**Si la commande ne rend rien**, la recherche large que le message propose (`find ~ …`, une dizaine de secondes sur le poste de référence) tranche entre les trois seuls cas possibles :
+
+- **elle trouve quelque chose hors de la racine cherchée** → prends ce chemin, et signale-le : l'installation est à un endroit inhabituel, les commandes suivantes de ce document marcheront quand même ;
+- **elle ne trouve rien et tu travailles depuis un clone du dépôt** (développement, test avant installation) → le chemin est simplement `vault-brain/skills/vault-brain/scripts/lint.sh` à la racine du clone. Rien n'est cassé, le plugin n'est pas installé, c'est tout ;
+- **elle ne trouve rien et tu n'as pas de clone** → le plugin n'est pas installé. `claude plugin marketplace add …` puis `claude plugin install vault-brain`, et relance une session.
 
 **Note ce chemin** : les trois autres commandes de ce document s'écrivent `bash <chemin du lint> …`. L'état d'un shell ne survit pas d'une commande à l'autre — la variable `LINT` ne vaut que pour cette ligne-là.
 
@@ -365,7 +373,7 @@ tags:
 
 # Accueil
 
-<la phrase de métier, réponse 1, telle qu'elle a été donnée>
+<la phrase de métier, réponse 1 — ses mots tels qu'ils ont été donnés, capitale initiale et point final ajoutés>
 
 ## Conventions
 
@@ -389,6 +397,8 @@ Ces trois sujets sont en texte simple, sans lien : aucune note ne les porte enco
 
 La suite ne s'écrit pas ici, elle s'écrit à la première vraie note : dis à Claude ce que tu veux garder, il le rangera selon [[Conventions du coffre]].
 ```
+
+**La phrase de métier se reprend, elle ne se réécrit pas — mais elle se met en forme.** Ce sont les mots de l'utilisateur : ne reformule pas, ne résume pas, n'ajoute aucun adjectif. Ajoute en revanche la **capitale initiale** et le **point final**, qu'une réponse parlée n'a presque jamais. Mesuré le 2026-08-04 : « data scientist, je travaille sur des jeux de données et des modèles » recopiée au caractère près ouvre la page d'accueil sur une minuscule, sans ponctuation. La consigne interdit la réécriture du fond, pas la typographie.
 
 Deux points non négociables sur ce fichier :
 
@@ -416,7 +426,15 @@ Des cinq fichiers, seuls les trois notes comptent pour le lint — `_meta/` est 
 Les trois axes de l'amorce ne se peuplent pas de la même façon, et c'est la distinction qui rend l'amorce honnête :
 
 - **`type/` et `statut/`** — valeurs **universelles, fournies par la skill**, indépendantes du métier : les listes du gabarit du § 4, à inscrire **telles quelles**. La nature d'une note (carte, spec, guide, idée…) et son avancement (idée, en cours, fait, bloqué…) ne dépendent pas de ce que fait la personne. Les lui faire inventer serait lui faire perdre du temps sur la seule partie qu'on connaît déjà.
-- **`domaine/`** — le **seul** axe peuplé depuis les réponses : une valeur en **kebab-case** par sujet cité en réponse 2, dérivée sans réinterprétation (« comptes clients » → `comptes-clients`). C'est le seul axe dont les valeurs dépendent du métier ; c'est aussi le seul que l'utilisateur reconnaîtra immédiatement comme le sien.
+- **`domaine/`** — le **seul** axe peuplé depuis les réponses : une valeur par sujet cité en réponse 2, dérivée **sans réinterprétation**. C'est le seul axe dont les valeurs dépendent du métier ; c'est aussi le seul que l'utilisateur reconnaîtra immédiatement comme le sien.
+
+**La forme de la valeur ne se juge pas, elle se calcule** — trois gestes mécaniques, dans cet ordre, et rien d'autre :
+
+1. **Accents dépliés** : `é` `è` `ê` → `e`, `à` `â` → `a`, `ô` → `o`, `ù` `û` → `u`, `ç` → `c`. Un tag accentué se tape mal et se cherche mal.
+2. **Tout en minuscules.**
+3. **Mots liés par des tirets** — **tous** les mots, mots-outils compris. On ne supprime rien, on ne résume pas : « de », « et », « des » restent.
+
+« Préparation de données » donne donc `preparation-de-donnees` — jamais `preparation-donnees` (un mot supprimé, c'est déjà une réinterprétation), jamais `préparation-de-données` (accents conservés). Ce n'est pas de la coquetterie : c'est l'axe le plus employé du coffre, et la valeur écrite ici est celle que le lint exigera sur chaque note. Deux formes possibles, c'est un « tag hors taxonomie » à la première note tapée de mémoire.
 
 ## 7. La granularité n'est jamais demandée
 
