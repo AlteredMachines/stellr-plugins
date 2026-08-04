@@ -431,9 +431,14 @@ if [ -n "$traite_dir" ]; then
     [ -n "$f" ] || continue
     stamp=$(awk 'NR==1&&$0!="---"{exit} NR>1&&$0=="---"{exit} /^traite:/{print $2; exit}' "$f")
     age_ok=""
-    if [ -n "$stamp" ]; then
-      stamp_days=$(days_civil "$stamp")
-      [ -n "$stamp_days" ] && [ $(( TODAY_DAYS - stamp_days )) -gt "$PURGE_DAYS" ] && age_ok=1
+    # Le repli mtime couvre le tampon ABSENT *et* le tampon ILLISIBLE. Mesure du
+    # 05-08 : la forme precedente ne repliait que sur l'absence, donc un « traite:
+    # pas-une-date » faisait disparaitre le brouillon de la purge — sans message,
+    # sans repli, definitivement. Un tampon abime ne doit pas valoir un laissez-passer.
+    stamp_days=""
+    [ -n "$stamp" ] && stamp_days=$(days_civil "$stamp")
+    if [ -n "$stamp_days" ]; then
+      [ $(( TODAY_DAYS - stamp_days )) -gt "$PURGE_DAYS" ] && age_ok=1
     else
       [ -n "$(find "$f" -mtime +$PURGE_DAYS 2>/dev/null)" ] && age_ok=1
     fi
