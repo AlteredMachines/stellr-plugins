@@ -84,4 +84,6 @@ Deux autres gestes utiles, à demander de la même façon :
 
 ## Licence
 
-Proprietary — All rights reserved.
+Logiciel propriétaire. L'auteur conserve tous ses droits ; un droit d'usage **personnel, non exclusif et non transférable** est accordé aux personnes à qui il a communiqué ce dépôt — cloner, installer, exécuter, modifier pour ses propres besoins. Redistribution, republication et exploitation commerciale par un tiers restent soumises à son accord écrit. Aucune garantie : cet outil écrit dans vos notes, sauvegardez votre coffre.
+
+Texte complet : [`LICENSE`](LICENSE).

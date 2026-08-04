@@ -1,0 +1,56 @@
+Licence propriétaire — vault-brain
+
+Copyright (c) 2026 AlteredMachines. Tous droits réservés.
+
+
+1. PROPRIÉTÉ
+
+L'auteur conserve l'intégralité des droits sur ce logiciel : code source,
+scripts, hooks, documentation et fichiers de configuration. Aucune disposition
+de la présente licence n'opère de transfert de propriété, et rien de ce qui
+n'est pas explicitement accordé ci-dessous n'est accordé.
+
+
+2. DROIT D'USAGE ACCORDÉ
+
+L'auteur accorde aux personnes auxquelles il a lui-même communiqué ce dépôt un
+droit d'usage **personnel, non exclusif et non transférable**.
+
+Ce droit couvre tout ce que cet usage suppose : cloner le dépôt, l'installer,
+l'exécuter, en conserver des copies de travail, et le modifier pour ses propres
+besoins.
+
+Il est accordé à la personne, non à son employeur ni à son organisation. Il ne
+se cède pas, ne se sous-licencie pas, et ne se transmet ni avec un poste de
+travail ni avec un compte.
+
+
+3. CE QUI RESTE SOUMIS À ACCORD ÉCRIT
+
+Toute redistribution, republication, mise à disposition publique ou
+exploitation commerciale par un tiers requiert l'accord écrit et préalable de
+l'auteur.
+
+Cela vaut pour le dépôt entier comme pour toute partie substantielle de
+celui-ci, y compris renommée, dérivée, republiée sous une autre marque, ou
+intégrée à un autre produit ou service.
+
+
+4. ABSENCE DE GARANTIE
+
+CE LOGICIEL EST FOURNI « EN L'ÉTAT », SANS GARANTIE D'AUCUNE SORTE, EXPRESSE OU
+IMPLICITE, Y COMPRIS ET SANS S'Y LIMITER LES GARANTIES DE QUALITÉ MARCHANDE,
+D'ADÉQUATION À UN USAGE PARTICULIER ET D'ABSENCE DE CONTREFAÇON.
+
+Cette clause n'est pas une formalité de fin de fichier. vault-brain écrit,
+déplace, archive et supprime des fichiers à l'intérieur du coffre Obsidian de
+son utilisateur : il modifie ses notes, y compris de façon automatique — la
+purge des archives d'inbox vers `.trash` après 30 jours s'exécute sous
+autorisation permanente.
+
+La responsabilité de l'auteur ne saurait être engagée pour toute perte,
+altération, divulgation ou indisponibilité de données, ni pour tout autre
+dommage direct ou indirect résultant de l'usage ou de l'impossibilité d'usage
+de ce logiciel.
+
+Sauvegardez votre coffre, ou versionnez-le.

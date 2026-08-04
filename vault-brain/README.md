@@ -1,158 +1,182 @@
 # vault-brain
 
-Perpetual memory for Claude Code, backed by an Obsidian vault. The vault *is* the
-second brain — vault-brain reads and writes it directly, in the vault's own
-conventions, and prefers writing nothing over adding clutter.
+Mémoire perpétuelle pour Claude Code, adossée à un coffre Obsidian. Le coffre
+*est* le second cerveau — vault-brain le lit et l'écrit directement, selon les
+conventions du coffre lui-même, et préfère ne rien écrire plutôt qu'encombrer.
 
-Install: `claude plugin marketplace add AlteredMachines/vault-brain`, then
-`claude plugin install vault-brain@vault-brain`. The [root README](../README.md)
-walks through the whole setup — Obsidian prerequisite, `VAULT_BRAIN_PATH`, first
-command.
+Installation : `claude plugin marketplace add AlteredMachines/vault-brain`, puis
+`claude plugin install vault-brain@vault-brain`. Le [README racine](../README.md)
+déroule toute la mise en route — prérequis Obsidian, `VAULT_BRAIN_PATH`, premier
+geste.
 
-## What it does
+## Ce qu'il fait
 
-- **Session start** — a `SessionStart` hook injects `_meta/hot.md` (recent-context
-  cache, 2000-word budget) **plus a block of live measurements**: note count, hot
-  cache size vs budget, log size vs rotation threshold, pending inbox drafts,
-  purgeable archives. Measured numbers beat remembered ones — every drift observed
-  on this vault was a stale hand-copied figure.
-- **Setup** — `/vault-brain setup` writes `Conventions/Conventions du coffre.md`, the
-  file everything else depends on: where notes go, how they are named, how coarsely
-  they are cut, and who arbitrates structural choices. See *Configuration* below.
-- **Ingest** — turn a file / URL / pasted text / the conversation into a well-placed,
-  well-tagged note, cut at the granularity the vault declares.
-- **Recall** — `hot.md` → the domain MOC → `scripts/find.sh` (frontmatter-first
-  literal search), then synthesize with `[[wikilink]]` citations.
-- **Save** — capture a decision / spec / idea as a clean, linked note.
-- **Inbox** — process `_Inbox/` drafts into proper notes; originals are archived in
-  `Traité/` with a `traite:` date stamp, then **auto-purged to the vault's
-  `.trash/` after 30 days** (reversible, logged, standing authorization).
-- **Lint** — `/vault-brain lint` runs the bundled `scripts/lint.sh` (broken links
-  resolved against filenames + frontmatter **aliases** + attachments, tags vs
-  taxonomy, stale statuses, orphans, stubs, secrets, `_meta` budgets), then Claude
-  interprets: known false positives are filtered, fixes proposed, nothing
-  destructive without confirmation.
-- **Learn** — `/vault-brain learn`: event-driven self-improvement journal
-  (`learning.md`). A lesson seen three times gets promoted into the skill, its
-  references, or its scripts.
-- **Mid-session** — two more hooks work while you talk. `UserPromptSubmit` matches your
-  message against the vault's real link targets (filenames + aliases + title segments)
-  and lays down **at most four pointers** — note name and path, never content, silence
-  when nothing matches. `PostToolUse` runs `lint.sh --file` on every note just written
-  and reports what it measured. Both **warn, never block**: the write already happened,
-  and a hook that vetoed would be imposing conventions on the vault.
-- **Session end** — a `Stop` hook fires **at most once per session** (deterministic
-  anti-loop guard) and injects a reminder that includes the **measured hot-cache
-  word count**, so budget drift is visible at the exact moment Claude decides
-  whether to refresh. The hook never writes to the vault itself.
+- **Démarrage de session** — un hook `SessionStart` injecte `_meta/hot.md` (cache
+  de contexte récent, budget de 2000 mots) **plus un bloc de mesures live** :
+  nombre de notes, taille du hot cache face à son budget, taille du log face au
+  seuil de rotation, brouillons d'inbox en attente, archives purgeables. Les
+  nombres mesurés valent mieux que les nombres mémorisés — toute dérive observée
+  sur le coffre était un chiffre recopié à la main et devenu faux.
+- **Setup** — `/vault-brain setup` écrit `Conventions/Conventions du coffre.md`, le
+  fichier dont tout le reste dépend : où vont les notes, comment elles sont
+  nommées, à quel grain elles sont découpées, et qui arbitre les choix
+  structurants. Voir *Configuration* plus bas.
+- **Ingestion** — transformer un fichier / une URL / un texte collé / la
+  conversation en une note bien rangée et bien taguée, découpée à la granularité
+  que déclare le coffre.
+- **Rappel** — `hot.md` → la MOC du domaine → `scripts/find.sh` (recherche
+  littérale, frontmatter d'abord), puis synthèse avec des citations `[[wikilink]]`.
+- **Sauvegarde** — capturer une décision / une spec / une idée en une note propre
+  et reliée.
+- **Boîte de dépôt** — traiter les brouillons de `_Inbox/` en vraies notes ; les
+  originaux sont archivés dans `Traité/` avec un tampon de date `traite:`, puis
+  **purgés automatiquement vers le `.trash/` du coffre au bout de 30 jours**
+  (réversible, journalisé, autorisation permanente).
+- **Lint** — `/vault-brain lint` lance le `scripts/lint.sh` fourni (liens cassés
+  résolus contre les noms de fichiers + les **aliases** du frontmatter + les
+  pièces jointes, tags face à la taxonomie, statuts périmés, orphelines,
+  ébauches, secrets, budgets `_meta`), puis Claude interprète : les faux positifs
+  connus sont filtrés, des correctifs sont proposés, rien de destructif sans
+  confirmation.
+- **Apprentissage** — `/vault-brain learn` : journal d'auto-amélioration déclenché
+  par événement (`learning.md`). Une leçon vue trois fois est promue dans la
+  skill, dans ses références ou dans ses scripts.
+- **En cours de session** — deux autres hooks travaillent pendant que vous parlez.
+  `UserPromptSubmit` teste votre message contre les vraies cibles de liens du
+  coffre (noms de fichiers + aliases + segments de titre) et pose **au plus quatre
+  pointeurs** — nom de note et chemin, jamais de contenu, silence quand rien ne
+  correspond. `PostToolUse` lance `lint.sh --file` sur chaque note qui vient
+  d'être écrite et rend compte de ce qu'il a mesuré. Tous deux **avertissent, ne
+  bloquent jamais** : l'écriture a déjà eu lieu, et un hook qui mettrait son veto
+  imposerait ses conventions au coffre.
+- **Fin de session** — un hook `Stop` se déclenche **au plus une fois par session**
+  (garde anti-boucle déterministe) et injecte un rappel qui contient le **nombre
+  de mots mesuré du hot cache**, pour que la dérive de budget soit visible au
+  moment exact où Claude décide s'il rafraîchit. Le hook n'écrit jamais dans le
+  coffre lui-même.
 
-## Design principles
+## Principes de conception
 
-1. **Obey the vault's conventions, don't impose new ones.** Both convention files
-   live in the vault and are read at write time: `Conventions/Taxonomie & Tags
-   Obsidian.md` (the tags) and `Conventions/Conventions du coffre.md` (placement tree,
-   naming, granularity, arbitration regime). The taxonomy evolves on two tiers:
-   demonstrable leaf values (`tech/x`, `client/x`) are added autonomously and logged;
-   structural changes (`domaine/`, `type/`, new axes) follow the vault's `arbitrage`
-   key — `expert` proposes and never decides, `assiste` decides and writes the dated
-   decision back into the conventions file.
-2. **Prefer silence over clutter.** No empty notes, no placeholder files, no
-   folders created "for later." Enrich an existing note before creating a new one.
-3. **The MOCs are the index.** No competing auto-generated `index.md`.
-4. **Scripts measure, Claude judges.** Counts, budgets and link resolution live in
-   deterministic bash; interpretation and taste stay with the model.
+1. **Obéir aux conventions du coffre, ne pas en imposer de nouvelles.** Les deux
+   fichiers de conventions vivent dans le coffre et sont lus au moment d'écrire :
+   `Conventions/Taxonomie & Tags Obsidian.md` (les tags) et `Conventions/Conventions
+   du coffre.md` (arbre de placement, nommage, granularité, régime d'arbitrage).
+   La taxonomie évolue sur deux étages : les valeurs feuilles démontrables
+   (`tech/x`, `client/x`) sont ajoutées en autonomie et journalisées ; les
+   changements structurants (`domaine/`, `type/`, nouveaux axes) suivent la clé
+   `arbitrage` du coffre — `expert` propose et ne décide jamais, `assiste` décide
+   et réécrit la décision datée dans le fichier de conventions.
+2. **Préférer le silence à l'encombrement.** Pas de notes vides, pas de fichiers
+   placeholder, pas de dossiers créés « pour plus tard ». Enrichir une note
+   existante avant d'en créer une nouvelle.
+3. **Les MOC sont l'index.** Pas d'`index.md` auto-généré qui leur ferait
+   concurrence.
+4. **Les scripts mesurent, Claude juge.** Les comptages, les budgets et la
+   résolution des liens vivent dans du bash déterministe ; l'interprétation et le
+   goût restent au modèle.
 
-## Layout
+## Arborescence
 
 ```
 vault-brain/
 ├── .claude-plugin/plugin.json
 ├── skills/vault-brain/
 │   ├── SKILL.md
-│   ├── learning.md                # self-improvement journal (event-driven)
+│   ├── learning.md                # journal d'auto-amélioration (par événement)
 │   ├── references/{setup,conventions,ingest,inbox,lint}.md
 │   └── scripts/
-│       ├── lint.sh                # all vault health measurements (--status mode)
-│       └── find.sh                # frontmatter-first literal search
+│       ├── lint.sh                # toutes les mesures de santé du coffre (mode --status)
+│       └── find.sh                # recherche littérale, frontmatter d'abord
 └── hooks/
-    ├── hooks.json                 # 4 command hooks: SessionStart, UserPromptSubmit,
+    ├── hooks.json                 # 4 hooks « command » : SessionStart, UserPromptSubmit,
     │                              #   PostToolUse (Write|Edit), Stop
     └── scripts/
-        ├── brain-session-start.sh # injects hot.md + live vault measurements
-        ├── brain-recall.sh        # UserPromptSubmit: ≤4 pointers to notes the message cites
-        ├── brain-note-check.sh    # PostToolUse: runs lint.sh --file on the note just written
-        └── brain-session-stop.sh  # one-shot reminder w/ measured hot size, anti-loop
+        ├── brain-session-start.sh # injecte hot.md + les mesures live du coffre
+        ├── brain-recall.sh        # UserPromptSubmit : ≤4 pointeurs vers les notes citées
+        ├── brain-note-check.sh    # PostToolUse : lint.sh --file sur la note qui vient d'être écrite
+        └── brain-session-stop.sh  # rappel one-shot avec la taille mesurée du hot, anti-boucle
 ```
 
 ## Configuration
 
-*Install-time summary. The authoritative protocol — both regimes, the templates, the
-verification commands — lives in `skills/vault-brain/references/setup.md`.*
+*Résumé pour l'installation. Le protocole qui fait foi — les deux régimes, les
+gabarits, les commandes de vérification — vit dans
+`skills/vault-brain/references/setup.md`.*
 
-### `VAULT_BRAIN_PATH` — required, no fallback
+### `VAULT_BRAIN_PATH` — obligatoire, sans repli
 
-There is **no default vault path**. On a machine that is not the author's, a missing
-variable must fail loudly rather than silently walk someone else's disk. Set it in the
-`env` key of `~/.claude/settings.json`, **with forward slashes**, no trailing slash,
-no `~`:
+Il n'existe **aucun chemin de coffre par défaut**. Sur une machine qui n'est pas
+celle de l'auteur, une variable manquante doit échouer bruyamment plutôt que
+d'aller parcourir en silence le disque de quelqu'un d'autre. Posez-la dans la
+clé `env` de `~/.claude/settings.json`, **en barres obliques**, sans barre
+finale, sans `~` :
 
 ```json
 {
   "env": {
-    "VAULT_BRAIN_PATH": "C:/Users/<me>/Documents/Obsidian/<MyVault>"
+    "VAULT_BRAIN_PATH": "C:/Users/<vous>/Documents/Obsidian/<MonCoffre>"
   }
 }
 ```
 
-The key is read **at session start** — open a new session after editing it. The six
-files that use the variable do not react alike: `lint.sh` and `find.sh` exit 1 naming
-the variable, the `SessionStart` hook prints the settings line to copy, and the three
-other hooks **disable themselves silently** (a hook that shouted on every message would
-be worse than the problem). So a silence is not a green light — verify with
-`bash <path>/lint.sh --status`: a `=== MESURES ===` block means the vault was found.
+La clé est lue **au démarrage de la session** — ouvrez une nouvelle session après
+l'avoir modifiée. Les six fichiers qui utilisent la variable ne réagissent pas
+tous pareil : `lint.sh` et `find.sh` sortent en 1 en nommant la variable, le hook
+`SessionStart` imprime la ligne de settings à recopier, et les trois autres hooks
+**se désactivent en silence** (un hook qui crierait à chaque message serait pire
+que le problème). Un silence n'est donc pas un feu vert — vérifiez avec
+`bash <chemin>/lint.sh --status` : un bloc `=== MESURES ===` signifie que le
+coffre a été trouvé.
 
-### `Conventions/Conventions du coffre.md` — the vault speaks for itself
+### `Conventions/Conventions du coffre.md` — le coffre parle pour lui-même
 
-The placement tree, the file-naming style, the note granularity and **who arbitrates
-structural choices** are properties of *your* vault, not of this skill. They live in
-`Conventions/Conventions du coffre.md`, written by **`/vault-brain setup`** — which
-picks its regime on a measurement, not a question: under 5 knowledge notes, *amorce*
-(three questions, no business folder created); at or above, *inférence* (the vault is
-read, its conventions are proposed for validation).
+L'arbre de placement, le style de nommage des fichiers, la granularité des notes
+et **qui arbitre les choix structurants** sont des propriétés de *votre* coffre,
+pas de cette skill. Ils vivent dans `Conventions/Conventions du coffre.md`, écrit
+par **`/vault-brain setup`** — qui choisit son régime sur une mesure et non sur
+une question : sous 5 notes de savoir, *amorce* (trois questions, aucun dossier
+métier créé) ; à partir de 5, *inférence* (le coffre est lu, ses conventions sont
+proposées à la validation).
 
-Two fenced blocks in that file are parsed by `lint.sh` (**real tabs**, not spaces):
+Deux blocs délimités de ce fichier sont parsés par `lint.sh` (**de vraies
+tabulations**, pas des espaces) :
 
-| Block | Lines | Keys / fields |
+| Bloc | Lignes | Clés / champs |
 |---|---|---|
-| `brain-conf` | `key<TAB>value` | `nommage` (`title-case-fr` · `title-case-en` · `libre`) · `nommage-controle` (`on` · `off`) · `granularite` (`substantielle` · `atomique`) · `arbitrage` (`expert` · `assiste`) · `langue` (`fr` · `en`) |
-| `brain-arbre` | `path<TAB>criterion<TAB>flags` | usually one line per top-level folder, but **a sub-folder gets its own line when it deserves a flag its parent does not** (`Projets/` bare, `Projets/Entretiens/` with `confirmer`). When two lines cover the same path, **the most specific — the longest — wins**; `--conf` prints them longest-first so the first match is the right one. The only flag is `confirmer` (ask before writing there) |
+| `brain-conf` | `clé<TAB>valeur` | `nommage` (`title-case-fr` · `title-case-en` · `libre`) · `nommage-controle` (`on` · `off`) · `granularite` (`substantielle` · `atomique`) · `arbitrage` (`expert` · `assiste`) · `langue` (`fr` · `en`) |
+| `brain-arbre` | `chemin<TAB>critère<TAB>drapeaux` | en général une ligne par dossier de premier niveau, mais **un sous-dossier obtient sa propre ligne quand il mérite un drapeau que son parent n'a pas** (`Projets/` sans drapeau, `Projets/Entretiens/` avec `confirmer`). Quand deux lignes couvrent le même chemin, **la plus spécifique — la plus longue — gagne** ; `--conf` les imprime de la plus longue à la plus courte, si bien que la première correspondance est la bonne. Le seul drapeau est `confirmer` (demander avant d'écrire là) |
 
-Without the file the skill degrades to **neutral** — no placement tree, naming check
-off, `granularite=substantielle`, `arbitrage=expert`, `langue=fr`. That is a silence,
-not a failure: `/vault-brain status` is what reports it. Check the effective
-configuration with `bash <path>/lint.sh --conf`; a key marked `(defaut)` means its
-line was never read (missing tab, typo, or an unclosed fence).
+Sans ce fichier, la skill dégrade en **neutre** — aucun arbre de placement,
+contrôle du nommage éteint, `granularite=substantielle`, `arbitrage=expert`,
+`langue=fr`. C'est un silence, pas une panne : c'est `/vault-brain status` qui le
+signale. Contrôlez la configuration effective avec `bash <chemin>/lint.sh --conf` ;
+une clé marquée `(defaut)` signifie que sa ligne n'a jamais été lue (tabulation
+manquante, faute de frappe, ou bloc non refermé).
 
-Budgets (hard-checked by hooks and lint): `hot.md` ≤ 2000 words · `log.md` rotates
-to `_meta/log-archive/` beyond 200 KB · inbox archives purge at 30 days.
+Budgets (contrôlés en dur par les hooks et le lint) : `hot.md` ≤ 2000 mots ·
+`log.md` bascule vers `_meta/log-archive/` au-delà de 200 Ko · les archives
+d'inbox se purgent à 30 jours.
 
 ## Usage
 
-Mostly natural language — *"ingest this file"*, *"what do we know about X"*,
-*"save this decision"*, *"traite ma boîte"*. Explicit commands:
+Surtout du langage naturel — *« ingère ce fichier »*, *« qu'est-ce qu'on sait sur
+X »*, *« sauvegarde cette décision »*, *« traite ma boîte »*. Gestes explicites :
 `/vault-brain status`, `/vault-brain lint`, `/vault-brain learn`,
 `/vault-brain setup`.
 
-After installing or updating, **restart Claude Code** so the hooks load.
+Après une installation ou une mise à jour, **redémarrez Claude Code** pour que
+les hooks se chargent.
 
-## Environment notes (hard-won)
+## Notes d'environnement (chèrement acquises)
 
-- Bash scripts are pure bash: `jq` is absent from the target machine; line endings
-  must be LF.
-- Never combine `grep -i` with `-F` — Git Bash/MSYS grep SIGABRTs on that pair.
-  Case-insensitive matching uses `awk index(tolower(...))` instead.
-- `find -not -path` filters silently fail with absolute Windows-style paths under
-  MSYS: always `cd` into the vault and use relative paths.
+- Les scripts sont du bash pur : `jq` est absent de la machine cible ; les fins
+  de ligne doivent être en LF.
+- Ne jamais combiner `grep -i` et `-F` — le grep de Git Bash/MSYS part en SIGABRT
+  sur ce couple. La correspondance insensible à la casse passe par
+  `awk index(tolower(...))` à la place.
+- Les filtres `find -not -path` échouent en silence avec des chemins Windows
+  absolus sous MSYS : toujours `cd` dans le coffre et utiliser des chemins
+  relatifs.
 
 ## Provenance
 
