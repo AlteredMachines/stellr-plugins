@@ -49,8 +49,17 @@ fp=$(printf '%s' "$input" \
 
 # Dechappement JSON : antislashes Windows doubles, slashes echappes, puis \uXXXX si
 # present (les titres du coffre sont accentues — « Spec — Securite des acces » et consorts).
+#
+# ⚠️ LC_ALL=C.UTF-8 n'est PAS decoratif, et son absence est une panne muette.
+# La conversion \uXXXX -> octets suit la LOCALE, et celle des hooks peut etre vide
+# (mesure du 04-08, bash 5.2.37 sous MSYS) : sans elle, « é » rend l'octet
+# latin-1 E9 au lieu de C3 A9, et « — » n'est PAS converti du tout. Le chemin
+# obtenu n'existe pas, lint.sh --file ne le voit jamais, et le hook sort 0 en
+# silence sur toute note au titre accentue — c'est-a-dire la plupart d'un coffre
+# francophone. Les deux sed, eux, sont corrects : « \\\\ » matche bien DEUX
+# antislashes et laisse « \uXXXX » intact. Re-mesure : bash tests/hook-escaped-path.sh
 fp=$(printf '%s' "$fp" | sed -e 's|\\\\|/|g' -e 's|\\/|/|g')
-case "$fp" in *'\u'*) fp=$(printf '%b' "$fp") ;; esac
+case "$fp" in *'\u'*) fp=$(LC_ALL=C.UTF-8 printf '%b' "$fp") ;; esac
 
 # lint.sh --file porte tous les filtres (hors coffre, hors .md, _meta/, _Inbox/, .trash/)
 # et toutes les exemptions (une MOC n'a legitimement ni statut/, ni date, ni callout).
