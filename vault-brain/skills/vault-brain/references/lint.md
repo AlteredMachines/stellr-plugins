@@ -1,10 +1,10 @@
-# Santé du coffre — `/stellr-brain lint`
+# Santé du coffre — `/vault-brain lint`
 
 Audit de santé **réglé sur les conventions du coffre lui-même** — celles que déclare `Conventions/Conventions du coffre.md`, jamais celles d'un autre coffre. But : repérer la dette avant qu'elle ne s'accumule (c'est l'accumulation silencieuse qui avait rendu l'ancien coffre bordélique). **Ne corrige rien sans validation** — produis un rapport, propose, puis applique si l'utilisateur dit oui. Une seule exception pré-autorisée : la **purge d'inbox** (voir `inbox.md`).
 
 ⚠️ **Lis d'abord ce que le coffre déclare, avant d'interpréter le moindre constat.** Sans le fichier de conventions, le lint dégrade en **neutre** : aucun arbre de placement connu, contrôle du nommage éteint, `granularite=substantielle`, `arbitrage=expert`. Deux endroits le disent :
 
-- la ligne **`Conventions du coffre : …`** du bloc `=== MESURES ===` (donc de `--status` comme du rapport complet) — soit le chemin du fichier avec ses quatre valeurs effectives, soit `ABSENTES — lance /stellr-brain setup…` ;
+- la ligne **`Conventions du coffre : …`** du bloc `=== MESURES ===` (donc de `--status` comme du rapport complet) — soit le chemin du fichier avec ses quatre valeurs effectives, soit `ABSENTES — lance /vault-brain setup…` ;
 - **`lint.sh --conf`**, qui restitue la configuration entière : les cinq clés avec leur provenance (`(coffre)` ou `(defaut)`) et une ligne `arbre=<chemin>|<critère>|<drapeaux>` par dossier déclaré, **triées de la plus spécifique à la moins spécifique** (`Studio/Prospection/` avant `Studio/`) — la première qui correspond est donc la bonne. Une clé marquée `(defaut)` alors que le fichier existe signale une ligne non lue : tabulation manquante, faute de frappe, ou bloc mal fermé.
 
 ## Deux régimes : le contrôle à l'écriture, l'audit à la demande
@@ -12,7 +12,7 @@ Audit de santé **réglé sur les conventions du coffre lui-même** — celles q
 Le lint existe désormais à deux échelles, avec le même code et le même partage des rôles :
 
 - **À chaque écriture** — le hook `PostToolUse` lance `lint.sh --file <note>` sur la note qui vient d'être écrite : frontmatter, `statut/` unique, `type/` présent, tags vs taxonomie, **nommage** (voir juste après), liens sortants, secrets, rattachement au graphe. Il **avertit sans interdire** : en `PostToolUse` l'écriture a déjà eu lieu, le code de sortie 2 est seulement le canal qui fait remonter le constat. Un hook qui bloquerait imposerait ses conventions au coffre — l'échec exact du système précédent.
-- **À la demande** — `/stellr-brain lint` lance le rapport complet ci-dessous. Il seul voit ce qu'une note isolée ne peut pas montrer : orphelines, doublons de sujet, budgets `_meta`, purge d'inbox, statuts périmés à l'échelle du coffre.
+- **À la demande** — `/vault-brain lint` lance le rapport complet ci-dessous. Il seul voit ce qu'une note isolée ne peut pas montrer : orphelines, doublons de sujet, budgets `_meta`, purge d'inbox, statuts périmés à l'échelle du coffre.
 
 **Le contrôle du nommage n'existe que là, et seulement si le coffre le demande.** Il est piloté par la clé `nommage-controle` : à `on`, un slug kebab-case est signalé, dans le style que déclare `nommage` (`title-case-fr` / `title-case-en`) ; à `off` — le défaut d'un coffre sans fichier de conventions — la règle est éteinte et un nom en kebab-case est parfaitement légitime. Ne dis jamais à l'utilisateur qu'un nom « ne va pas » sans avoir lu la ligne `Conventions du coffre :`. Et **le rapport complet ne contrôle pas le nommage du tout** : n'y cherche pas de section, il n'y en a pas — c'est un contrôle à l'écriture, pas un audit.
 
@@ -43,7 +43,7 @@ Corollaire : **un mode inconnu sort en erreur** (`exit 2`), il ne retombe pas su
 
 ## Le partage des rôles : le script mesure, tu interprètes
 
-Lance d'abord **`bash <chemin du lint>`** (il lit `STELLR_VAULT_PATH`). ⚠️ **`scripts/lint.sh` en relatif ne marche pas** : le dossier courant d'une session n'est jamais celui de la skill installée, et `$CLAUDE_PLUGIN_ROOT` est vide hors hook. Localise le script d'abord — la commande est au § 1 de `setup.md`, elle est aussi rappelée au § « Scripts fournis » de `SKILL.md`. Il sort toutes les mesures brutes en quelques secondes, là où un lint manuel coûtait des dizaines de commandes exploratoires — et il porte les leçons apprises sur ce coffre, codées en dur. Ne réécris jamais ces vérifications à la main : si le script rate quelque chose, corrige **le script** et consigne la leçon dans `learning.md`.
+Lance d'abord **`bash <chemin du lint>`** (il lit `VAULT_BRAIN_PATH`). ⚠️ **`scripts/lint.sh` en relatif ne marche pas** : le dossier courant d'une session n'est jamais celui de la skill installée, et `$CLAUDE_PLUGIN_ROOT` est vide hors hook. Localise le script d'abord — la commande est au § 1 de `setup.md`, elle est aussi rappelée au § « Scripts fournis » de `SKILL.md`. Il sort toutes les mesures brutes en quelques secondes, là où un lint manuel coûtait des dizaines de commandes exploratoires — et il porte les leçons apprises sur ce coffre, codées en dur. Ne réécris jamais ces vérifications à la main : si le script rate quelque chose, corrige **le script** et consigne la leçon dans `learning.md`.
 
 Ce que le script couvre :
 

@@ -1,37 +1,37 @@
 #!/bin/bash
 set -euo pipefail
 
-# Coffre Stellr = second cerveau. Configurable via STELLR_VAULT_PATH.
-VAULT="${STELLR_VAULT_PATH:-}"
+# Coffre Stellr = second cerveau. Configurable via VAULT_BRAIN_PATH.
+VAULT="${VAULT_BRAIN_PATH:-}"
 if [ -z "$VAULT" ]; then
-  echo "[stellr-brain] STELLR_VAULT_PATH n'est pas definie : la memoire du coffre est inactive."
-  echo "[stellr-brain] Ajoute-la dans la cle \"env\" de ~/.claude/settings.json, en barres obliques :"
-  echo "[stellr-brain]   \"env\": { \"STELLR_VAULT_PATH\": \"C:/Users/<toi>/Obsidian/<MonCoffre>\" }"
-  echo "[stellr-brain] Puis relance une session et lance /stellr-brain setup."
+  echo "[vault-brain] VAULT_BRAIN_PATH n'est pas definie : la memoire du coffre est inactive."
+  echo "[vault-brain] Ajoute-la dans la cle \"env\" de ~/.claude/settings.json, en barres obliques :"
+  echo "[vault-brain]   \"env\": { \"VAULT_BRAIN_PATH\": \"C:/Users/<toi>/Obsidian/<MonCoffre>\" }"
+  echo "[vault-brain] Puis relance une session et lance /vault-brain setup."
   exit 0
 fi
 if [ ! -d "$VAULT" ]; then
-  echo "[stellr-brain] STELLR_VAULT_PATH pointe vers un dossier introuvable : $VAULT"
-  echo "[stellr-brain] Corrige le chemin dans ~/.claude/settings.json (barres obliques), puis relance une session."
+  echo "[vault-brain] VAULT_BRAIN_PATH pointe vers un dossier introuvable : $VAULT"
+  echo "[vault-brain] Corrige le chemin dans ~/.claude/settings.json (barres obliques), puis relance une session."
   exit 0
 fi
 
-# Budgets (source de verite : SKILL.md de stellr-brain — garder synchronise).
+# Budgets (source de verite : SKILL.md de vault-brain — garder synchronise).
 HOT_BUDGET_WORDS=2000
 LOG_MAX_KB=200
 
 HOT="$VAULT/_meta/hot.md"
 LOG="$VAULT/_meta/log.md"
 
-echo "=== STELLR BRAIN — Contexte de session ==="
+echo "=== VAULT BRAIN — Contexte de session ==="
 echo ""
 
 if [ -f "$HOT" ]; then
   # Le hot cache : contexte recent, lu en premier (memoire pas chere).
   cat "$HOT"
 else
-  echo "[stellr-brain] Pas encore de hot cache (_meta/hot.md)."
-  echo "[stellr-brain] Lance /stellr-brain setup pour initialiser la memoire du coffre."
+  echo "[vault-brain] Pas encore de hot cache (_meta/hot.md)."
+  echo "[vault-brain] Lance /vault-brain setup pour initialiser la memoire du coffre."
 fi
 
 # --- Mesures deterministes du coffre (zero token LLM, zero jugement). ---
@@ -87,7 +87,7 @@ if [ "$hot_words" -gt "$HOT_BUDGET_WORDS" ]; then
   echo "[!] hot.md depasse son budget : au prochain rafraichissement, degraisser (le recit part dans log.md, on garde action restante + piege + date)."
 fi
 if [ "$log_kb" -gt "$LOG_MAX_KB" ]; then
-  echo "[!] log.md depasse $LOG_MAX_KB Ko : proposer la rotation vers _meta/log-archive/ (voir skill stellr-brain, geste lint)."
+  echo "[!] log.md depasse $LOG_MAX_KB Ko : proposer la rotation vers _meta/log-archive/ (voir skill vault-brain, geste lint)."
 fi
 if [ "$inbox_pending" -gt 0 ]; then
   echo "[!] $inbox_pending brouillon(s) attendent dans _Inbox/ : le signaler a l'utilisateur et proposer de traiter la boite (ne pas traiter d'office)."

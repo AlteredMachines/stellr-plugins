@@ -2,7 +2,7 @@
 # PostToolUse (Write|Edit) — controle d'hygiene d'UNE note du coffre, au moment de l'ecrire.
 #
 # Pourquoi ce hook existe : le lint complet est un audit A POSTERIORI, lance a la main.
-# Une note mal taggee ou un lien mort restaient faux jusqu'au prochain /stellr-brain lint.
+# Une note mal taggee ou un lien mort restaient faux jusqu'au prochain /vault-brain lint.
 # Ici la mesure arrive la ou la correction coute le moins cher — juste apres l'ecriture,
 # quand la note est encore sous les yeux. C'est la regle « ce qui se mesure passe dans un
 # hook » appliquee au seul moment ou elle ne s'appliquait pas encore.
@@ -17,12 +17,12 @@
 
 set -u
 
-VAULT="${STELLR_VAULT_PATH:-}"
+VAULT="${VAULT_BRAIN_PATH:-}"
 if [ -z "$VAULT" ] || [ ! -d "$VAULT" ]; then
   exit 0
 fi
 HERE=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
-LINT="${CLAUDE_PLUGIN_ROOT:-$HERE/../..}/skills/stellr-brain/scripts/lint.sh"
+LINT="${CLAUDE_PLUGIN_ROOT:-$HERE/../..}/skills/vault-brain/scripts/lint.sh"
 
 [ -d "$VAULT" ] || exit 0
 [ -f "$LINT" ] || exit 0

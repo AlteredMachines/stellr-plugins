@@ -1,8 +1,8 @@
-# Learning — stellr-brain
+# Learning — vault-brain
 
 Journal d'auto-amélioration de la skill, sur le modèle prouvé de `stellr-launch`, `stellr-lead` et `stellr-council`. **Anonymiser tout détail client** — ce fichier est publié avec la skill ; le détail vit dans `_meta/log.md` du coffre.
 
-**Différence avec les autres skills** : stellr-brain n'a pas de « runs » discrets — elle tourne à chaque session, via les hooks et les gestes. Les entrées sont donc **événementielles**, pas par run. Consigner une leçon quand l'un de ces déclencheurs se produit :
+**Différence avec les autres skills** : vault-brain n'a pas de « runs » discrets — elle tourne à chaque session, via les hooks et les gestes. Les entrées sont donc **événementielles**, pas par run. Consigner une leçon quand l'un de ces déclencheurs se produit :
 
 - une **recherche a demandé plus de deux rebonds** (hot → MOC → note aurait dû suffire) ;
 - une note a été **mal placée puis déplacée**, ou mal taggée puis corrigée ;
@@ -10,7 +10,7 @@ Journal d'auto-amélioration de la skill, sur le modèle prouvé de `stellr-laun
 - l'**utilisateur a corrigé une convention** ou un réflexe de la skill ;
 - une **dérive de `_meta/`** a été découverte (mesure périmée, budget dépassé sans alerte).
 
-`/stellr-brain learn` fait deux choses :
+`/vault-brain learn` fait deux choses :
 1. **Promouvoir** une leçon vue **trois fois** dans le fichier concerné (SKILL.md, une référence, un script, un hook), puis la marquer `promue (fichier)`. Trois occurrences, pas deux — deux événements peuvent partager une cause locale.
 2. **Élaguer** : une leçon restée unique pendant trois mois est probablement un cas isolé — la marquer `classée sans suite` plutôt que de la laisser suggérer un problème ouvert.
 
@@ -67,7 +67,7 @@ Journal d'auto-amélioration de la skill, sur le modèle prouvé de `stellr-laun
 - **Ce qui s'est passé** : chaque bloc restant est déjà au format cible (action restante + piège + date `log.md`). Tenir 2 000 mots aurait demandé de supprimer des clauses opérationnelles — celles dont l'oubli coûte un incident (un ordre d'opérations DNS, une garde d'idempotence).
 - **Cause** : le budget est un plafond de coût par session, mais le hot est proportionnel au **nombre de chantiers ouverts** (12 ce jour-là, ~180 mots chacun). Un dépassement de moins de 10 % après dégraissage ne signale plus de la verbosité : il signale qu'il y a plus de chantiers actifs que le format n'en absorbe.
 - **Correctif candidat** : distinguer les deux régimes dans le hook et dans la skill — au-delà du budget, mesurer aussi le **nombre de chantiers** et le **poids moyen par chantier** ; si le poids moyen est conforme, dire « trop de chantiers ouverts, en clore ou en archiver » plutôt que « dégraisser ». Et ne jamais sacrifier une clause opérationnelle pour tenir un nombre — c'est du jugement, donc ça reste à l'agent.
-- **Statut** : **classée sans suite** (2026-08-03) — **réfutée par la mesure**, pas par l'ancienneté. Le test attendu (« re-tester au 13ᵉ chantier ») a eu lieu de lui-même : le hot porte **18 chantiers pour 1 996 mots** (mesuré le 2026-08-03 à 07:20 — `bash scripts/lint.sh --status`), soit **111 mots par chantier** contre ~180 le 28-07. Cinquante pour cent de chantiers en plus, et le budget tenu — sous le plafond, cette fois. La prémisse — « le hot est proportionnel au nombre de chantiers, donc le budget devient mécaniquement intenable » — est fausse : le format s'est densifié plus vite que la file ne s'est allongée. Aucun instrument à ajouter. ⚠️ Nuance honnête, qui interdit d'en faire une règle générale : une partie de la densification vient du **pont vers la file du hub**, qui a sorti les listes d'actions du hot. Sur un poste sans hub — et `stellr-brain` est installée chez des tiers — la question reste ouverte ; elle se rouvrira sur une mesure, pas sur une intuition.
+- **Statut** : **classée sans suite** (2026-08-03) — **réfutée par la mesure**, pas par l'ancienneté. Le test attendu (« re-tester au 13ᵉ chantier ») a eu lieu de lui-même : le hot porte **18 chantiers pour 1 996 mots** (mesuré le 2026-08-03 à 07:20 — `bash scripts/lint.sh --status`), soit **111 mots par chantier** contre ~180 le 28-07. Cinquante pour cent de chantiers en plus, et le budget tenu — sous le plafond, cette fois. La prémisse — « le hot est proportionnel au nombre de chantiers, donc le budget devient mécaniquement intenable » — est fausse : le format s'est densifié plus vite que la file ne s'est allongée. Aucun instrument à ajouter. ⚠️ Nuance honnête, qui interdit d'en faire une règle générale : une partie de la densification vient du **pont vers la file du hub**, qui a sorti les listes d'actions du hot. Sur un poste sans hub — et `vault-brain` est installée chez des tiers — la question reste ouverte ; elle se rouvrira sur une mesure, pas sur une intuition.
 
 ## 2026-07-28 — Un brouillon archivé est compté comme une note du coffre
 
@@ -113,7 +113,7 @@ Journal d'auto-amélioration de la skill, sur le modèle prouvé de `stellr-laun
 ## 2026-08-03 — Une doctrine qui suppose un outil tiers ne peut pas être la règle par défaut d'une skill distribuée
 
 - **Déclencheur** : l'utilisateur a corrigé un réflexe de conception, en tranchant l'architecture du pont coffre ↔ hub.
-- **Ce qui s'est passé** : la décision « `hot.md` lâche ses listes d'actions » allait être écrite dans `stellr-brain`. Or elle n'a de sens **qu'avec une file de tâches en face** ; `stellr-brain` est installée chez des tiers, où ce serait une perte sèche — on retire les actions sans rien mettre à la place. Arbitrage : `stellr-brain` ne bouge pas et garde sa règle par défaut, un plugin séparé (`stellr-bridge`) la surcharge sur le poste concerné.
+- **Ce qui s'est passé** : la décision « `hot.md` lâche ses listes d'actions » allait être écrite dans `vault-brain`. Or elle n'a de sens **qu'avec une file de tâches en face** ; `vault-brain` est installée chez des tiers, où ce serait une perte sèche — on retire les actions sans rien mettre à la place. Arbitrage : `vault-brain` ne bouge pas et garde sa règle par défaut, un plugin séparé (`stellr-bridge`) la surcharge sur le poste concerné.
 - **Cause** : réflexe d'écrire dans la skill ce qui est vrai **de ce poste**. La skill est distribuée ; son SKILL.md est le seul fichier que ses utilisateurs lisent, et il n'a aucun moyen de dire « sauf chez vous ».
 - **Correctif candidat** : avant d'inscrire une règle dans `SKILL.md`, se demander ce qu'elle donne **sans** l'outil qui la motive. Si la réponse est « une perte », la règle appartient à une surcharge, pas au socle. Ne pas coder de règle dépendante d'un hub, d'un chemin de machine ou d'un service local.
 - **Statut** : candidate (1 occurrence).
@@ -121,9 +121,9 @@ Journal d'auto-amélioration de la skill, sur le modèle prouvé de `stellr-laun
 ## 2026-08-04 — `$CLAUDE_PLUGIN_ROOT` est vide hors hook : un chemin faux au lieu d'une erreur lisible
 
 - **Déclencheur** : dérive d'outillage — en écrivant `references/setup.md`, la première commande exécutable du document devait localiser `lint.sh` chez quelqu'un d'autre.
-- **Ce qui s'est passé** : le réflexe était d'écrire `bash "$CLAUDE_PLUGIN_ROOT/skills/stellr-brain/scripts/lint.sh"`. Mesuré avant de l'écrire : la variable est **vide** dans un shell lancé depuis une session ordinaire — elle n'est posée que pour les hooks, où `hooks.json` s'en sert quatre fois. La commande aurait produit le chemin absolu `/skills/stellr-brain/scripts/lint.sh`, donc une erreur qui **ne dit pas sa cause**, au lieu d'un `No such file or directory` sur un chemin lisible.
+- **Ce qui s'est passé** : le réflexe était d'écrire `bash "$CLAUDE_PLUGIN_ROOT/skills/vault-brain/scripts/lint.sh"`. Mesuré avant de l'écrire : la variable est **vide** dans un shell lancé depuis une session ordinaire — elle n'est posée que pour les hooks, où `hooks.json` s'en sert quatre fois. La commande aurait produit le chemin absolu `/skills/vault-brain/scripts/lint.sh`, donc une erreur qui **ne dit pas sa cause**, au lieu d'un `No such file or directory` sur un chemin lisible.
 - **Cause** : une variable posée par l'hôte pour **un** contexte d'exécution a l'air d'être posée pour tous. Rien ne la distingue d'une variable d'environnement ordinaire, et son absence ne fait pas échouer la commande — elle la fait réussir sur autre chose. Même famille que le mode inconnu de `lint.sh` : le mode de défaillance est un résultat plausible, pas une erreur.
-- **Correctif candidat** : dans tout document destiné à être **tapé par un humain**, localiser le script par une recherche (`find ~/.claude/plugins -name lint.sh -path '*stellr-brain*'`, la plus récente par date) et non par une variable d'environnement ; réserver `$CLAUDE_PLUGIN_ROOT` aux hooks, seul endroit où l'hôte la garantit. Re-mesure en une ligne : `echo "[${CLAUDE_PLUGIN_ROOT:-vide}]"`.
+- **Correctif candidat** : dans tout document destiné à être **tapé par un humain**, localiser le script par une recherche (`find ~/.claude/plugins -name lint.sh -path '*vault-brain*'`, la plus récente par date) et non par une variable d'environnement ; réserver `$CLAUDE_PLUGIN_ROOT` aux hooks, seul endroit où l'hôte la garantit. Re-mesure en une ligne : `echo "[${CLAUDE_PLUGIN_ROOT:-vide}]"`.
 - **Statut** : **promue** (`references/setup.md` § 1 + `SKILL.md` § « Scripts fournis », 2026-08-04). Promue sur une seule occurrence, contrairement à la règle des trois : le constat n'est pas un jugement mais une **mesure** de l'environnement, et il rendait inexécutable la première ligne que trois utilisateurs vont taper.
 
 ## 2026-08-04 — Une vérification qui ne peut pas échouer

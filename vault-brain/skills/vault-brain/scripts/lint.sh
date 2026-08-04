@@ -2,7 +2,7 @@
 # Lint du coffre Stellr — mesures brutes, zero jugement.
 #
 # Ce script MESURE ; Claude INTERPRETE. Il sort des sections de rapport brut que la
-# skill stellr-brain met en forme et arbitre (ex. : les MOC sans statut/ sont legitimes,
+# skill vault-brain met en forme et arbitre (ex. : les MOC sans statut/ sont legitimes,
 # une "trilogie" de notes voisines n'est pas un doublon — ce jugement n'est pas ici).
 #
 # Lecons codees en dur (apprises sur le coffre reel, 2026-07-27) :
@@ -21,7 +21,7 @@
 #
 # Usage :
 #   bash lint.sh                  rapport complet
-#   bash lint.sh --status         mesures seules (pour /stellr-brain status)
+#   bash lint.sh --status         mesures seules (pour /vault-brain status)
 #   bash lint.sh --file <note>    validation d'UNE note (hook PostToolUse, a chaque ecriture)
 
 set -u
@@ -34,7 +34,7 @@ set -u
 # l'installe sans aller chercher les commits). La version se lit, le chemin dit lequel parle.
 SCRIPT_VERSION="3.4 (2026-08-04)"
 
-VAULT="${STELLR_VAULT_PATH:-}"
+VAULT="${VAULT_BRAIN_PATH:-}"
 HOT_BUDGET_WORDS=2000
 LOG_MAX_KB=200
 STALE_DAYS=30
@@ -61,11 +61,11 @@ case "$MODE" in
 esac
 
 if [ -z "$VAULT" ]; then
-  echo "ERREUR : STELLR_VAULT_PATH n'est pas definie. Ajoute-la dans la cle \"env\" de ~/.claude/settings.json (chemin en barres obliques), puis relance une session." >&2
+  echo "ERREUR : VAULT_BRAIN_PATH n'est pas definie. Ajoute-la dans la cle \"env\" de ~/.claude/settings.json (chemin en barres obliques), puis relance une session." >&2
   exit 1
 fi
 if [ ! -d "$VAULT" ]; then
-  echo "ERREUR : coffre introuvable a $VAULT (verifie STELLR_VAULT_PATH dans ~/.claude/settings.json)." >&2
+  echo "ERREUR : coffre introuvable a $VAULT (verifie VAULT_BRAIN_PATH dans ~/.claude/settings.json)." >&2
   exit 1
 fi
 
@@ -337,7 +337,7 @@ if [ "$MODE" = "--file" ]; then
   fi
 
   if [ -s "$WORK/out.txt" ]; then
-    echo "stellr-brain [lint.sh v$SCRIPT_VERSION] — controle de « $NOTE » ($REL) :"
+    echo "vault-brain [lint.sh v$SCRIPT_VERSION] — controle de « $NOTE » ($REL) :"
     sed 's/^/  - /' "$WORK/out.txt"
     echo "Corrige ce qui est fautif. Ce qui est legitime se dit et se passe : une MOC ou une note-hub n'a pas de statut/, une note de doc peut n'avoir pas de date."
   fi
@@ -408,7 +408,7 @@ echo "Script : lint.sh v$SCRIPT_VERSION — $0"
 if [ -f "$CONF_FILE" ]; then
   echo "Conventions du coffre : $CONF_FILE (nommage=$NOMMAGE, controle=$NOMMAGE_CONTROLE, granularite=$GRANULARITE, arbitrage=$ARBITRAGE)"
 else
-  echo "Conventions du coffre : ABSENTES — lance /stellr-brain setup pour les etablir. Controle du nommage inactif, aucun arbre de placement connu."
+  echo "Conventions du coffre : ABSENTES — lance /vault-brain setup pour les etablir. Controle du nommage inactif, aucun arbre de placement connu."
 fi
 echo "Notes de savoir : $SAVOIR_COUNT | livrables Output-*/ : $LIVRABLES_COUNT | perimetre linte : $NOTES_COUNT"
 echo "Repartition (perimetre linte — _Inbox/ compte a part, plus bas) :"
@@ -612,4 +612,4 @@ else
 fi
 
 echo ""
-echo "=== FIN DU RAPPORT BRUT — interpretation et propositions : skill stellr-brain (references/lint.md) ==="
+echo "=== FIN DU RAPPORT BRUT — interpretation et propositions : skill vault-brain (references/lint.md) ==="

@@ -15,12 +15,12 @@
 
 set -u
 
-VAULT="${STELLR_VAULT_PATH:-}"
+VAULT="${VAULT_BRAIN_PATH:-}"
 if [ -z "$VAULT" ]; then
-  echo "ERREUR : STELLR_VAULT_PATH n'est pas definie. Ajoute-la dans la cle \"env\" de ~/.claude/settings.json (chemin en barres obliques), puis relance une session." >&2
+  echo "ERREUR : VAULT_BRAIN_PATH n'est pas definie. Ajoute-la dans la cle \"env\" de ~/.claude/settings.json (chemin en barres obliques), puis relance une session." >&2
   exit 1
 fi
-cd "$VAULT" || { echo "ERREUR : coffre introuvable a $VAULT (verifie STELLR_VAULT_PATH dans ~/.claude/settings.json)." >&2; exit 1; }
+cd "$VAULT" || { echo "ERREUR : coffre introuvable a $VAULT (verifie VAULT_BRAIN_PATH dans ~/.claude/settings.json)." >&2; exit 1; }
 
 if [ $# -lt 1 ]; then
   echo "Usage : find.sh <terme> [terme2 ...]"

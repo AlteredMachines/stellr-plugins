@@ -7,9 +7,9 @@ Comment ecrire une note qui a l'air d'avoir toujours ete la. Le principe : le co
 Avant d'écrire, lis **les deux fichiers de `Conventions/`** :
 
 - **`Taxonomie & Tags Obsidian.md`** — le référentiel des tags, maintenu par l'utilisateur.
-- **`Conventions du coffre.md`** — où ranger (`brain-arbre`), comment nommer, à quelle taille découper, qui tranche le structurant (`brain-conf`). Établi par `/stellr-brain setup` ; protocole dans `setup.md`.
+- **`Conventions du coffre.md`** — où ranger (`brain-arbre`), comment nommer, à quelle taille découper, qui tranche le structurant (`brain-conf`). Établi par `/vault-brain setup` ; protocole dans `setup.md`.
 
-Les listes de valeurs et les exemples ci-dessous sont un rappel — en cas de divergence, **le fichier du coffre gagne**. Ne code jamais en dur ici ce que le coffre doit dire ; relis-le, il évolue. Si l'un des deux fichiers manque, ne suppose rien : propose `/stellr-brain setup`.
+Les listes de valeurs et les exemples ci-dessous sont un rappel — en cas de divergence, **le fichier du coffre gagne**. Ne code jamais en dur ici ce que le coffre doit dire ; relis-le, il évolue. Si l'un des deux fichiers manque, ne suppose rien : propose `/vault-brain setup`.
 
 ## Gabarit d'une note
 
@@ -119,7 +119,7 @@ Dans les deux cas : jamais de valeur utilisée dans une note sans qu'elle figure
 La clé `arbitrage` de `brain-conf` dit qui décide des choix structurants (`domaine/`, `type/`, `statut/`, nouvel axe, nouveau dossier de premier niveau) :
 
 - **`expert`** — comportement décrit ci-dessus : **propose, ne tranche pas**.
-- **`assiste`** — **tranche, puis consigne.** Écris la décision dans la section « Décisions de structure » de `Conventions/Conventions du coffre.md` : la date, ce qui a été ajouté, et pourquoi en une ligne. `/stellr-brain status` les liste pour révision.
+- **`assiste`** — **tranche, puis consigne.** Écris la décision dans la section « Décisions de structure » de `Conventions/Conventions du coffre.md` : la date, ce qui a été ajouté, et pourquoi en une ligne. `/vault-brain status` les liste pour révision.
 
 Le régime `assiste` existe parce qu'un utilisateur qui découvre la prise de notes structurée ne peut pas arbitrer une question qu'il n'a pas encore les moyens de comprendre : lui demander produit un « oui vas-y » qui n'arbitre rien, avec une friction en plus et une fausse impression de contrôle. Une trace datée qu'il pourra relire vaut mieux qu'un accord de façade.
 

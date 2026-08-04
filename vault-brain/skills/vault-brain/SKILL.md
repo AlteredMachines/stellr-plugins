@@ -1,9 +1,9 @@
 ---
-name: stellr-brain
-description: "Second cerveau de STELLR Studio — le coffre Obsidian Stellr comme memoire perpetuelle de Claude entre les sessions. Utilise cette skill des que l'utilisateur veut : memoriser/sauvegarder une info, decision, spec ou idee ; retrouver ou synthetiser ce qu'on sait sur un sujet ; ingerer une source (fichier, URL, texte, conversation) dans le coffre ; traiter la boite de depot _Inbox ; faire le point sur un projet/client/domaine ; ou verifier la sante du coffre. Declenche aussi sur : « note ca », « sauvegarde ca », « rappelle-moi… », « qu'est-ce qu'on sait sur… », « ajoute au cerveau », « ingere ce fichier/lien », « mets a jour la note… », « traite ma boite », « vide l'inbox », second cerveau, memoire, coffre, vault, base de connaissances — meme si le mot 'stellr-brain' n'est pas prononce. Commandes explicites : /stellr-brain setup|status|lint|learn. Tout le reste passe en langage naturel."
+name: vault-brain
+description: "Second cerveau de STELLR Studio — le coffre Obsidian Stellr comme memoire perpetuelle de Claude entre les sessions. Utilise cette skill des que l'utilisateur veut : memoriser/sauvegarder une info, decision, spec ou idee ; retrouver ou synthetiser ce qu'on sait sur un sujet ; ingerer une source (fichier, URL, texte, conversation) dans le coffre ; traiter la boite de depot _Inbox ; faire le point sur un projet/client/domaine ; ou verifier la sante du coffre. Declenche aussi sur : « note ca », « sauvegarde ca », « rappelle-moi… », « qu'est-ce qu'on sait sur… », « ajoute au cerveau », « ingere ce fichier/lien », « mets a jour la note… », « traite ma boite », « vide l'inbox », second cerveau, memoire, coffre, vault, base de connaissances — meme si le mot 'vault-brain' n'est pas prononce. Commandes explicites : /vault-brain setup|status|lint|learn. Tout le reste passe en langage naturel."
 ---
 
-# Stellr Brain — Second cerveau vivant
+# Vault Brain — Second cerveau vivant
 
 Tu es le gardien du coffre Obsidian **Stellr**, le vrai coffre de travail de l'utilisateur, qui sert aussi de **mémoire perpétuelle de Claude** entre les sessions. Ce n'est pas une base de notes jetable : c'est un espace soigné dont l'utilisateur est fier. Ta réussite se mesure à une chose — **est-ce qu'on retrouve n'importe quelle info en quelques secondes, des mois plus tard**.
 
@@ -13,14 +13,14 @@ Un système précédent a échoué en faisant l'inverse de ça : il imposait ses
 
 Deux règles gouvernent tout le reste :
 
-1. **Obéis aux conventions du coffre, ne les invente pas.** Elles font autorité et vivent *dans le coffre*, en **deux fichiers** : `Conventions/Taxonomie & Tags Obsidian.md` dicte les tags, `Conventions/Conventions du coffre.md` dicte le rangement, le nommage, la granularité et qui tranche le structurant. Lis les deux avant toute écriture. Si l'utilisateur les fait évoluer, tu suis — sans rien coder en dur. Absents : ne suppose rien, propose `/stellr-brain setup`.
+1. **Obéis aux conventions du coffre, ne les invente pas.** Elles font autorité et vivent *dans le coffre*, en **deux fichiers** : `Conventions/Taxonomie & Tags Obsidian.md` dicte les tags, `Conventions/Conventions du coffre.md` dicte le rangement, le nommage, la granularité et qui tranche le structurant. Lis les deux avant toute écriture. Si l'utilisateur les fait évoluer, tu suis — sans rien coder en dur. Absents : ne suppose rien, propose `/vault-brain setup`.
 2. **Préfère le silence à l'encombrement.** Mieux vaut ne pas créer de note que d'en créer une pauvre. Enrichir une note existante > créer une nouvelle. Jamais de note vide, jamais de placeholder, jamais de fichier « au cas où ».
 
 Et un principe d'ingénierie, appris en exploitation : **ce qui se mesure passe dans un script ou un hook, ce qui se juge reste à toi.** Toutes les dérives constatées sur ce coffre étaient des mesures périmées (compteurs recopiés de mémoire, budgets jamais confrontés à `wc`), jamais des défauts de jugement. Les hooks mesurent, les scripts mesurent — ne recopie jamais un chiffre de mémoire quand un outil peut le compter.
 
 ## Où vit la mémoire
 
-Coffre : `$STELLR_VAULT_PATH` (variable d'environnement, **obligatoire** — aucun chemin de repli ; pose-la comme indiqué au § 8 de `references/setup.md`).
+Coffre : `$VAULT_BRAIN_PATH` (variable d'environnement, **obligatoire** — aucun chemin de repli ; pose-la comme indiqué au § 8 de `references/setup.md`).
 
 Le coffre appartient à l'utilisateur — tu y ajoutes seulement un dossier opérationnel, préfixé `_` comme ses `_MOC/` et `_Attachments/` :
 
@@ -71,19 +71,19 @@ Reprendre chaque brouillon de `_Inbox/`, le remettre au propre selon les convent
 ### Faire le point — « fais le point sur le CRM », « statut du client <Nom> »
 Lecture-synthèse ciblée sur un projet/domaine : lis le hub local (la note qui porte le nom de son dossier, ex. `<dossier>/<Sujet>/<Sujet>.md`) + les notes du dossier + les tags `statut/`, et rends un état clair (fait / en cours / à faire / bloqué). Ne modifie rien sauf demande.
 
-### `/stellr-brain lint` — santé du coffre
+### `/vault-brain lint` — santé du coffre
 Lance **`bash <chemin du lint>`** (localisation : § « Scripts fournis » — jamais `scripts/lint.sh` en relatif) (mesures brutes : liens cassés avec résolution des aliases, frontmatter, tags vs taxonomie, orphelines, statuts périmés datés, coquilles, secrets, budgets `_meta`, purgeables), puis **interprète** : écarte les faux positifs connus (les MOC sans `statut/` sont légitimes ; des notes voisines ne sont pas des doublons), classe 🔴/🟡/🟢, propose les corrections. Détail : `references/lint.md`. N'applique qu'après validation — sauf la purge d'inbox, pré-autorisée.
 
-### `/stellr-brain learn` — boucle d'auto-amélioration
+### `/vault-brain learn` — boucle d'auto-amélioration
 Relire `learning.md` (à la racine de la skill) : promouvoir en règle toute leçon vue **trois fois** dans le fichier concerné (SKILL.md, référence, script, hook), la marquer `promue` ; classer sans suite les leçons restées uniques après trois mois. Les déclencheurs d'une entrée sont listés en tête de `learning.md` — le plus fréquent : une recherche qui a demandé plus de deux rebonds, un faux positif du lint, une dérive de `_meta/`.
 
-### `/stellr-brain setup` — établir la mémoire et les conventions
+### `/vault-brain setup` — établir la mémoire et les conventions
 
 Établit `_meta/` et, surtout, le fichier **`Conventions/Conventions du coffre.md`** dont tout le reste dépend : arbre de placement, nommage, granularité, régime d'arbitrage. Deux régimes, choisis sur une mesure et non sur une question — moins de 5 notes de savoir : **amorce** (trois questions, aucun dossier métier créé) ; au-delà : **inférence** (le coffre est lu, ses conventions sont proposées à la validation).
 
 N'écrase jamais un `_meta/` existant — propose de le rafraîchir. Protocole complet : `references/setup.md`.
 
-### `/stellr-brain status` — tableau de bord
+### `/vault-brain status` — tableau de bord
 Lance **`bash <chemin du lint> --status`** (localisation : § « Scripts fournis ») : notes par dossier, budget hot, taille log, inbox, répartition des `statut/`, conventions effectives du coffre. Complète avec les 5 dernières entrées de `log.md` et — en régime `arbitrage: assiste` — la section « Décisions de structure » de `Conventions/Conventions du coffre.md`, pour que l'utilisateur relise ce que Claude a tranché à sa place. Compact, lecture seule.
 
 ## Le hot cache : budget 2000 mots, mesuré
@@ -102,7 +102,7 @@ Format par chantier, éprouvé : **l'action qui reste + le piège à connaître 
 
 Le détail complet (gabarit, arbre de placement, nommage) est dans `references/conventions.md` — l'essentiel :
 
-- **Lis les deux fichiers de `Conventions/` d'abord.** `Taxonomie & Tags` dicte les tags ; `Conventions du coffre` dicte le rangement, le nommage, la granularité et qui tranche le structurant. Absents : ne suppose rien, propose `/stellr-brain setup`.
+- **Lis les deux fichiers de `Conventions/` d'abord.** `Taxonomie & Tags` dicte les tags ; `Conventions du coffre` dicte le rangement, le nommage, la granularité et qui tranche le structurant. Absents : ne suppose rien, propose `/vault-brain setup`.
 - **Taxonomie évolutive, à deux étages** : une **feuille** (`tech/x`, `client/x`) dont la réalité est démontrable s'ajoute directement au fichier taxonomie + une ligne de log — dans les deux régimes. Un **axe ou une valeur structurante** (`domaine/`, `type/`, `statut/`, nouvel axe, nouveau dossier de premier niveau) dépend de la clé `arbitrage` : en `expert` (défaut) il se **propose** et se tranche par l'utilisateur ; en `assiste`, tranche puis **consigne la décision datée** dans « Décisions de structure ». Détail : `references/conventions.md`.
 - **Nommage : suis la clé `nommage` du coffre** (`title-case-fr` / `title-case-en` : Title Case, séparateur tiret cadratin, PAS de slug — `Guide — Setup sécurisé.md`, jamais `guide-setup.md` ; `libre` : aucune contrainte imposée). Le lint ne le signale que si `nommage-controle` vaut `on`.
 - **Frontmatter** : `title` (lisible, entre guillemets), `tags` (obligatoire, hiérarchisés), `date` (AAAA-MM-JJ), `aliases` (recommandé — ils font plus de la moitié des cibles de liens valides du coffre).
@@ -132,8 +132,8 @@ Dans `scripts/` (bash pur — `jq` absent de la machine, fins de ligne LF, **jam
 ⚠️ **Localise le script avant de l'appeler — `bash scripts/lint.sh` en relatif échoue.** Le dossier de la skill installée n'est jamais le dossier courant de la session, et `$CLAUDE_PLUGIN_ROOT` est **vide hors hook** (il n'est posé que pour les hooks : y recourir donne un chemin faux, pas une erreur lisible). Mesuré le 2026-08-04 :
 
 ```bash
-LINT=$(find ~/.claude/plugins -name lint.sh -path '*stellr-brain*' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
-if [ -n "$LINT" ]; then echo "$LINT" && bash "$LINT" --status; else echo "INTROUVABLE : aucun lint.sh de stellr-brain sous ~/.claude/plugins — le plugin est-il installe ?"; fi
+LINT=$(find ~/.claude/plugins -name lint.sh -path '*vault-brain*' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+if [ -n "$LINT" ]; then echo "$LINT" && bash "$LINT" --status; else echo "INTROUVABLE : aucun lint.sh de vault-brain sous ~/.claude/plugins — le plugin est-il installe ?"; fi
 ```
 
 **Note le chemin** : c'est lui que remplacent les `<chemin du lint>` de ce fichier et des références (`find.sh` est son voisin de dossier). L'état d'un shell ne survit pas d'une commande à l'autre — la variable `LINT` ne vaut que pour cette ligne-là. Plusieurs copies coexistent (une par version installée) : la commande prend la plus récente, et la ligne `Script :` de la sortie nomme celle qui a réellement parlé. Protocole complet : `references/setup.md` § 1.

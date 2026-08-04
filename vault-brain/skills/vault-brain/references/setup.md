@@ -4,7 +4,7 @@
 
 Un seul code, **deux régimes**, choisis sur une mesure et non sur une question. Dans les deux cas : **aucune note existante n'est modifiée ni déplacée**, et aucun fichier existant n'est écrasé (§ 9).
 
-> Deux choses peuvent bloquer la toute première commande, et aucune n'est de ta faute. `No such file or directory` : le script n'est pas là où tu crois — le § 1 le localise. `ERREUR : STELLR_VAULT_PATH n'est pas definie` : va au § 8, pose la variable, reviens ici.
+> Deux choses peuvent bloquer la toute première commande, et aucune n'est de ta faute. `No such file or directory` : le script n'est pas là où tu crois — le § 1 le localise. `ERREUR : VAULT_BRAIN_PATH n'est pas definie` : va au § 8, pose la variable, reviens ici.
 
 ## 1. Choisir le régime — sur une mesure, pas sur une question
 
@@ -13,8 +13,8 @@ Le critère est le **nombre de notes de savoir** du coffre. Ne le compte pas à 
 **D'abord, localise le script** — son chemin dépend de l'installation, et il n'est jamais dans le dossier courant de la session :
 
 ```bash
-LINT=$(find ~/.claude/plugins -name lint.sh -path '*stellr-brain*' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
-if [ -n "$LINT" ]; then echo "$LINT" && bash "$LINT" --status; else echo "INTROUVABLE : aucun lint.sh de stellr-brain sous ~/.claude/plugins — le plugin est-il installe ?"; fi
+LINT=$(find ~/.claude/plugins -name lint.sh -path '*vault-brain*' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+if [ -n "$LINT" ]; then echo "$LINT" && bash "$LINT" --status; else echo "INTROUVABLE : aucun lint.sh de vault-brain sous ~/.claude/plugins — le plugin est-il installe ?"; fi
 ```
 
 ⚠️ Le test `[ -n "$LINT" ]` n'est pas de la coquetterie : sans lui, un coffre où la recherche ne trouve rien affiche `INTROUVABLE` **puis** `bash: : No such file or directory` et un code de sortie 127 — deux messages contradictoires sur la toute première ligne qu'on demande de taper.
@@ -48,7 +48,7 @@ La ligne `Conventions du coffre :`, juste au-dessus, dit si le fichier existe d�
 **b. Les tags réellement présents, par axe :**
 
 ```bash
-cd "$STELLR_VAULT_PATH" && find . -name '*.md' \
+cd "$VAULT_BRAIN_PATH" && find . -name '*.md' \
   -not -path './_meta/*' -not -path './_Inbox/*' -not -path './.trash/*' -not -path './.obsidian/*' -print0 \
   | xargs -0 grep -hoE '^[[:space:]]*-[[:space:]]*[a-z]+/[a-z0-9-]+' \
   | sed 's|^[[:space:]]*-[[:space:]]*||' | sort | uniq -c | sort -rn
@@ -59,7 +59,7 @@ C'est une mesure brute : un tag cité en exemple dans une note de convention y f
 **c. Le style de nommage dominant, mesuré sur les noms de fichiers :**
 
 ```bash
-cd "$STELLR_VAULT_PATH" && find . -name '*.md' \
+cd "$VAULT_BRAIN_PATH" && find . -name '*.md' \
   -not -path './_meta/*' -not -path './_Inbox/*' -not -path './.trash/*' -not -path './.obsidian/*' \
   | awk -F/ '{n=$NF; sub(/\.md$/,"",n); if (n ~ / /) esp++; else if (n ~ /-/) keb++; else uni++}
              END {printf "noms avec espaces : %d | kebab-case : %d | un seul mot : %d\n", esp+0, keb+0, uni+0}'
@@ -146,7 +146,7 @@ La règle, sans troisième voie : **tout élément de gabarit alimenté par une 
 La commande qui alimente `## En ce moment` :
 
 ```bash
-cd "$STELLR_VAULT_PATH" && find . -name '*.md' \
+cd "$VAULT_BRAIN_PATH" && find . -name '*.md' \
   -not -path './_meta/*' -not -path './_Inbox/*' -not -path './.trash/*' -not -path './.obsidian/*' -print0 \
   | xargs -0 grep -lE '^[[:space:]]*-[[:space:]]*statut/en-cours$' 2>/dev/null | sed 's|^\./||'
 ```
@@ -173,7 +173,7 @@ Ce fichier n'est pas une note de plus : dès qu'il existe, il **change le compor
 ```bash
 PROBE=$(mktemp -d) && mkdir -p "$PROBE/Conventions" \
   && cp "<le candidat, écrit hors du coffre>" "$PROBE/Conventions/Conventions du coffre.md" \
-  && STELLR_VAULT_PATH="$PROBE" bash "<chemin du lint>" --conf; rm -rf "$PROBE"
+  && VAULT_BRAIN_PATH="$PROBE" bash "<chemin du lint>" --conf; rm -rf "$PROBE"
 ```
 
 `--conf` y lit exactement ce que le vrai coffre lirait. Attendu : les cinq clés en `(coffre)`, et une ligne `arbre=` par dossier. Une clé en `(defaut)` ou une ligne d'arbre manquante, c'est une tabulation ou une clôture de bloc à corriger — **pendant que le fichier n'existe encore nulle part**. Instantané, aucun risque : la sonde est un dossier temporaire, le coffre n'est pas touché.
@@ -213,7 +213,7 @@ Dernière révision : AAAA-MM-JJ
 
 ## État du coffre
 
-Coffre initialisé le AAAA-MM-JJ par `/stellr-brain setup` (régime amorce).
+Coffre initialisé le AAAA-MM-JJ par `/vault-brain setup` (régime amorce).
 Conventions établies : [[Taxonomie & Tags Obsidian]] · [[Conventions du coffre]].
 Aucun dossier métier : le premier naîtra de la première note qui a de la matière.
 
@@ -235,7 +235,7 @@ Append-only, jamais réécrit. Rotation proposée au-delà de 200 Ko.
 
 ## AAAA-MM-JJ — Initialisation
 
-- `/stellr-brain setup`, régime amorce (0 note de savoir mesurée).
+- `/vault-brain setup`, régime amorce (0 note de savoir mesurée).
 - Écrits : `_meta/hot.md`, `_meta/log.md`, `Conventions/Taxonomie & Tags Obsidian.md`, `Conventions/Conventions du coffre.md`, `_MOC/Accueil.md`.
 - Aucun dossier métier créé, `brain-arbre` laissé vide.
 ```
@@ -426,7 +426,7 @@ C'est une valeur de départ, pas un verdict : elle bascule en `atomique` d'un mo
 
 ## 8. La variable d'environnement, et sa vérification
 
-`STELLR_VAULT_PATH` est **obligatoire** : il n'existe plus aucun chemin de repli. Chez un tiers, une variable non définie doit produire une erreur immédiate, pas une recherche silencieuse dans l'arborescence de quelqu'un d'autre.
+`VAULT_BRAIN_PATH` est **obligatoire** : il n'existe plus aucun chemin de repli. Chez un tiers, une variable non définie doit produire une erreur immédiate, pas une recherche silencieuse dans l'arborescence de quelqu'un d'autre.
 
 Mais les six fichiers concernés ne réagissent pas de la même façon, et il faut le savoir avant d'interpréter ce qu'on voit :
 
@@ -439,7 +439,7 @@ Elle se pose dans la clé `env` de `~/.claude/settings.json` :
 ```json
 {
   "env": {
-    "STELLR_VAULT_PATH": "C:/Users/<moi>/Documents/Obsidian/<MonCoffre>"
+    "VAULT_BRAIN_PATH": "C:/Users/<moi>/Documents/Obsidian/<MonCoffre>"
   }
 }
 ```
@@ -455,7 +455,7 @@ bash "<chemin du lint>" --status
 ```
 
 - Le script **répond** un bloc `=== MESURES ===` → la variable est vue, le coffre est trouvé. C'est le feu vert.
-- `ERREUR : STELLR_VAULT_PATH n'est pas definie` → la session n'a pas la variable : `settings.json` mal formé, ou session non relancée.
+- `ERREUR : VAULT_BRAIN_PATH n'est pas definie` → la session n'a pas la variable : `settings.json` mal formé, ou session non relancée.
 - `ERREUR : coffre introuvable a …` → la variable est vue, mais le chemin ne pointe pas sur un dossier. Le message affiche la valeur reçue : c'est elle qu'il faut corriger, pas le code.
 
 - `No such file or directory` → ce n'est pas la variable, c'est le chemin du script : reprends la commande de localisation du § 1.

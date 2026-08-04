@@ -1,7 +1,7 @@
-# stellr-brain
+# vault-brain
 
 Perpetual memory for Claude Code, backed by an Obsidian vault. The vault *is* the
-second brain — stellr-brain reads and writes it directly, in the vault's own
+second brain — vault-brain reads and writes it directly, in the vault's own
 conventions, and prefers writing nothing over adding clutter.
 
 Part of the [`altered-claude`](https://github.com/AlteredMachines/altered-claude-skills) marketplace.
@@ -13,7 +13,7 @@ Part of the [`altered-claude`](https://github.com/AlteredMachines/altered-claude
   cache size vs budget, log size vs rotation threshold, pending inbox drafts,
   purgeable archives. Measured numbers beat remembered ones — every drift observed
   on this vault was a stale hand-copied figure.
-- **Setup** — `/stellr-brain setup` writes `Conventions/Conventions du coffre.md`, the
+- **Setup** — `/vault-brain setup` writes `Conventions/Conventions du coffre.md`, the
   file everything else depends on: where notes go, how they are named, how coarsely
   they are cut, and who arbitrates structural choices. See *Configuration* below.
 - **Ingest** — turn a file / URL / pasted text / the conversation into a well-placed,
@@ -24,12 +24,12 @@ Part of the [`altered-claude`](https://github.com/AlteredMachines/altered-claude
 - **Inbox** — process `_Inbox/` drafts into proper notes; originals are archived in
   `Traité/` with a `traite:` date stamp, then **auto-purged to the vault's
   `.trash/` after 30 days** (reversible, logged, standing authorization).
-- **Lint** — `/stellr-brain lint` runs the bundled `scripts/lint.sh` (broken links
+- **Lint** — `/vault-brain lint` runs the bundled `scripts/lint.sh` (broken links
   resolved against filenames + frontmatter **aliases** + attachments, tags vs
   taxonomy, stale statuses, orphans, stubs, secrets, `_meta` budgets), then Claude
   interprets: known false positives are filtered, fixes proposed, nothing
   destructive without confirmation.
-- **Learn** — `/stellr-brain learn`: event-driven self-improvement journal
+- **Learn** — `/vault-brain learn`: event-driven self-improvement journal
   (`learning.md`). A lesson seen three times gets promoted into the skill, its
   references, or its scripts.
 - **Mid-session** — two more hooks work while you talk. `UserPromptSubmit` matches your
@@ -62,9 +62,9 @@ Part of the [`altered-claude`](https://github.com/AlteredMachines/altered-claude
 ## Layout
 
 ```
-stellr-brain/
+vault-brain/
 ├── .claude-plugin/plugin.json
-├── skills/stellr-brain/
+├── skills/vault-brain/
 │   ├── SKILL.md
 │   ├── learning.md                # self-improvement journal (event-driven)
 │   ├── references/{setup,conventions,ingest,inbox,lint}.md
@@ -84,9 +84,9 @@ stellr-brain/
 ## Configuration
 
 *Install-time summary. The authoritative protocol — both regimes, the templates, the
-verification commands — lives in `skills/stellr-brain/references/setup.md`.*
+verification commands — lives in `skills/vault-brain/references/setup.md`.*
 
-### `STELLR_VAULT_PATH` — required, no fallback
+### `VAULT_BRAIN_PATH` — required, no fallback
 
 There is **no default vault path**. On a machine that is not the author's, a missing
 variable must fail loudly rather than silently walk someone else's disk. Set it in the
@@ -96,7 +96,7 @@ no `~`:
 ```json
 {
   "env": {
-    "STELLR_VAULT_PATH": "C:/Users/<me>/Documents/Obsidian/<MyVault>"
+    "VAULT_BRAIN_PATH": "C:/Users/<me>/Documents/Obsidian/<MyVault>"
   }
 }
 ```
@@ -112,7 +112,7 @@ be worse than the problem). So a silence is not a green light — verify with
 
 The placement tree, the file-naming style, the note granularity and **who arbitrates
 structural choices** are properties of *your* vault, not of this skill. They live in
-`Conventions/Conventions du coffre.md`, written by **`/stellr-brain setup`** — which
+`Conventions/Conventions du coffre.md`, written by **`/vault-brain setup`** — which
 picks its regime on a measurement, not a question: under 5 knowledge notes, *amorce*
 (three questions, no business folder created); at or above, *inférence* (the vault is
 read, its conventions are proposed for validation).
@@ -126,7 +126,7 @@ Two fenced blocks in that file are parsed by `lint.sh` (**real tabs**, not space
 
 Without the file the skill degrades to **neutral** — no placement tree, naming check
 off, `granularite=substantielle`, `arbitrage=expert`, `langue=fr`. That is a silence,
-not a failure: `/stellr-brain status` is what reports it. Check the effective
+not a failure: `/vault-brain status` is what reports it. Check the effective
 configuration with `bash <path>/lint.sh --conf`; a key marked `(defaut)` means its
 line was never read (missing tab, typo, or an unclosed fence).
 
@@ -137,8 +137,8 @@ to `_meta/log-archive/` beyond 200 KB · inbox archives purge at 30 days.
 
 Mostly natural language — *"ingest this file"*, *"what do we know about X"*,
 *"save this decision"*, *"traite ma boîte"*. Explicit commands:
-`/stellr-brain status`, `/stellr-brain lint`, `/stellr-brain learn`,
-`/stellr-brain setup`.
+`/vault-brain status`, `/vault-brain lint`, `/vault-brain learn`,
+`/vault-brain setup`.
 
 After installing or updating, **restart Claude Code** so the hooks load.
 

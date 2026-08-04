@@ -18,7 +18,7 @@
 
 set -u
 
-VAULT="${STELLR_VAULT_PATH:-}"
+VAULT="${VAULT_BRAIN_PATH:-}"
 if [ -z "$VAULT" ] || [ ! -d "$VAULT" ]; then
   exit 0
 fi
@@ -137,7 +137,7 @@ awk -v pf="$WORK/prompt.txt" -v minlen="$MIN_TARGET_LEN" '
 
 [ -s "$WORK/hits.tsv" ] || exit 0
 
-echo "[stellr-brain] Le coffre porte deja des notes sur ce qui vient d'etre cite :"
+echo "[vault-brain] Le coffre porte deja des notes sur ce qui vient d'etre cite :"
 # Le wikilink affiche est TOUJOURS le nom reel de la note, jamais la chaine qui a matche :
 # celle-ci peut etre un alias ou un segment de titre (« Securite Hermes » pour « Spec —
 # Securite Hermes »). Sortir la cible brute produirait des [[liens]] que le lint compterait
