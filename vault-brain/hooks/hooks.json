@@ -1,0 +1,57 @@
+{
+  "description": "Memoire automatique du coffre Stellr — charge le hot cache au demarrage, rappelle les notes citees en cours de session, controle l'hygiene de chaque note ecrite, mise a jour discrete et conditionnelle en fin de session",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/brain-recall.sh",
+            "timeout": 10,
+            "statusMessage": "Rappel du coffre Stellr..."
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/brain-note-check.sh",
+            "timeout": 15,
+            "statusMessage": "Controle de la note Stellr..."
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/brain-session-start.sh",
+            "timeout": 10,
+            "statusMessage": "Lecture du hot cache Stellr..."
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/hooks/scripts/brain-session-stop.sh",
+            "timeout": 10,
+            "statusMessage": "Memoire Stellr..."
+          }
+        ]
+      }
+    ]
+  }
+}

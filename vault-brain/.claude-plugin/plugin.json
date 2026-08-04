@@ -1,0 +1,9 @@
+{
+  "name": "stellr-brain",
+  "description": "Second cerveau de STELLR Studio — le coffre Obsidian Stellr comme memoire perpetuelle de Claude. Quatre hooks le tiennent vivant : hot cache + mesures live du coffre au demarrage, rappel borne en cours de session (pointeurs seuls, jamais de contenu, teste contre les cibles reelles du coffre), controle d'hygiene a chaque note ecrite (avertit, ne bloque jamais), rafraichissement conditionnel en fin de session. Ingere des sources en notes bien rangees, retrouve et synthetise avec citations, traite la boite de depot _Inbox (archives tamponnees, purge auto a 30 j vers .trash), entretient la sante du coffre via un linter fourni (liens resolus par aliases, taxonomie, budgets) et des vues .base pour tout ce qui se compte. Ecrit selon les conventions de TON coffre et jamais les siennes : l'arbre de placement, le nommage, la granularite et qui tranche le structurant sont declares par le coffre lui-meme dans Conventions/Conventions du coffre.md, ecrit par /stellr-brain setup — qui choisit son regime sur une mesure et non sur une question (moins de 5 notes de savoir : trois questions, aucun dossier metier cree ; au-dela : le coffre est lu et ses conventions proposees a la validation). Sans ce fichier la skill degrade en neutre plutot que de retomber sur les conventions d'un autre. Taxonomie a 5 axes (type, domaine, tech, statut, client) a deux etages, et learning loop evenementielle. Un seul prealable bloquant : STELLR_VAULT_PATH dans la cle env de ~/.claude/settings.json, sans aucun chemin de repli. Commandes : /stellr-brain setup|status|lint|learn.",
+  "author": {
+    "name": "AlteredMachines",
+    "url": "https://github.com/AlteredMachines"
+  },
+  "skills": "./skills/"
+}

@@ -1,0 +1,6 @@
+# Normalisation des fins de ligne
+* text=auto
+
+# Scripts shell : toujours LF — sinon les fins de ligne CRLF cassent bash
+# sur un clone Windows (les hooks ne demarreraient pas).
+*.sh text eol=lf

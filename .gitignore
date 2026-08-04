@@ -1,0 +1,11 @@
+# Instructions et config Claude Code — locales uniquement
+CLAUDE.md
+.claude/
+
+# Tests et documentation locale
+test/
+docs/
+
+# Fichiers systeme
+.DS_Store
+Thumbs.db
