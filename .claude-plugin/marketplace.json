@@ -1,5 +1,6 @@
 {
   "name": "vault-brain",
+  "description": "Un seul plugin : vault-brain, qui fait d'un coffre Obsidian la memoire permanente de Claude Code d'une session a l'autre.",
   "owner": {
     "name": "AlteredMachines",
     "url": "https://github.com/AlteredMachines"

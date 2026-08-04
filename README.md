@@ -8,50 +8,75 @@ vault-brain fait d'un coffre Obsidian la mémoire permanente de Claude Code : ce
 
 Un coffre **vide fait l'affaire**. À la première utilisation, `setup` compte les notes et choisit son régime tout seul : sous cinq notes de savoir, il pose trois questions et ne crée aucun dossier métier ; au-delà, il lit le coffre existant et vous propose ses conventions à valider. Obsidian n'a pas besoin d'être ouvert pour que le plugin travaille — il lit et écrit les fichiers directement.
 
-## Installation
+## 1. Installation
+
+**Dans un terminal** — pas dans la conversation Claude Code :
 
 ```
 claude plugin marketplace add AlteredMachines/vault-brain
 claude plugin install vault-brain@vault-brain
 ```
 
-La première commande déclare ce dépôt comme source de plugins ; la seconde installe celui qu'il contient. **Redémarrez Claude Code ensuite** : les quatre hooks du plugin ne se chargent qu'au démarrage d'une session.
+La première commande déclare ce dépôt comme source de plugins ; la seconde installe celui qu'il contient.
 
-## Configuration : `VAULT_BRAIN_PATH`
+⚠️ **Le dépôt doit vous être accessible.** `marketplace add` fait un clone git. Si `AlteredMachines/vault-brain` est privé et que votre compte GitHub n'y a pas été invité, la commande échoue sur une erreur git brute — du genre `repository not found` — qui ne vous dira pas que le problème est un droit d'accès. Le dépôt doit donc être public, ou vous devez avoir été invité dessus.
+
+**Ne redémarrez pas encore Claude Code.** L'étape suivante se lit elle aussi au démarrage d'une session : en la faisant maintenant, un seul redémarrage suffit pour les deux.
+
+## 2. Configuration : `VAULT_BRAIN_PATH`
 
 Le plugin ne devine pas où se trouve votre coffre et **n'a aucun chemin de repli** : tant que la variable n'est pas posée, il se tait. C'est délibéré — un plugin qui irait écrire dans un dossier deviné serait pire qu'un plugin muet.
 
-Ouvrez (ou créez) `~/.claude/settings.json` — sous Windows, `C:\Users\<vous>\.claude\settings.json` — et ajoutez-y la clé `env` :
+### Où est le fichier
+
+Le fichier à éditer est `~/.claude/settings.json`, où `~` désigne votre dossier personnel :
+
+| Système | Dossier |
+|---|---|
+| Windows | `C:\Users\<vous>\.claude\` |
+| macOS | `/Users/<vous>/.claude/` |
+| Linux | `/home/<vous>/.claude/` |
+
+Le dossier `.claude` **existe déjà** si vous avez lancé Claude Code au moins une fois — vous n'avez pas à le créer. Il commence par un point, donc c'est un **dossier masqué** : l'Explorateur Windows ne l'affiche pas par défaut, et il refuse même d'en créer un par « Nouveau dossier ». Pour y entrer, collez son chemin directement dans la **barre d'adresse** de l'Explorateur et validez. Le fichier `settings.json`, lui, peut manquer : dans ce cas, créez-le.
+
+### Quoi écrire dedans
+
+Ajoutez-y la clé `env` :
 
 ```json
 {
   "env": {
-    "VAULT_BRAIN_PATH": "C:/Users/laurent/Documents/Obsidian/MonCoffre"
+    "VAULT_BRAIN_PATH": "C:/Users/<vous>/Documents/Obsidian/<MonCoffre>"
   }
 }
 ```
 
-Sur macOS ou Linux, même forme : `"/Users/marion/Documents/Obsidian/MonCoffre"`.
+Sur macOS ou Linux, même forme : `"/Users/<vous>/Documents/Obsidian/<MonCoffre>"`.
 
-Trois règles sur ce chemin, chacune source d'une panne silencieuse :
+⚠️ **Ne confondez pas les deux chemins de cette page.** Celui du tableau ci-dessus dit *où se trouve le fichier*, et s'écrit comme le système l'écrit — avec des antislashes sous Windows. Celui du bloc JSON est *une valeur à l'intérieur du fichier*, et obéit aux règles de JSON, qui ne sont pas celles de l'Explorateur. Trois règles s'appliquent à cette valeur, chacune source d'une panne silencieuse :
 
-- **des barres obliques `/`**, y compris sous Windows. Jamais d'antislash `\` : en JSON, c'est un caractère d'échappement, et le chemin arrive déformé.
-- **pas de barre finale, pas de `~`** — le chemin s'écrit en entier, depuis la racine.
-- si `settings.json` existe déjà, ajoutez `env` **à côté** des clés présentes au lieu de remplacer le fichier ; l'ensemble doit rester un JSON valide.
+- **des barres obliques `/`**, y compris sous Windows. Jamais d'antislash `\` : en JSON, c'est un caractère d'échappement, et le chemin arrive déformé sans qu'aucune erreur ne s'affiche.
+- **pas de barre finale, pas de `~`** — dans la valeur, le chemin s'écrit en entier depuis la racine ; le raccourci `~` n'y est pas interprété.
+- si `settings.json` contient déjà quelque chose, ajoutez `env` **à côté** des clés présentes au lieu de remplacer le fichier ; l'ensemble doit rester un JSON valide.
 
-La clé est lue **au démarrage d'une session** : ouvrez une nouvelle session après l'avoir posée, sinon rien ne change.
+## 3. Redémarrez Claude Code — une fois
 
-## Premier geste
+Fermez et rouvrez Claude Code. Les quatre hooks du plugin et la clé `env` se lisent tous les deux **au démarrage d'une session** : ce redémarrage-là active l'installation et la configuration d'un coup.
 
-Dans cette nouvelle session :
+## 4. Premier geste
 
-```
-/vault-brain setup
-```
+Dans cette nouvelle session, demandez à Claude, en toutes lettres :
+
+> lance le setup de vault-brain
+
+Le raccourci `/vault-brain setup` fait la même chose. Mais ce n'est **pas** une commande de la palette `/` : c'est la skill qui le reconnaît. Si la palette vous propose autre chose quand vous tapez `/vault-brain`, ignorez-la — la phrase en français marche toujours.
 
 `setup` inspecte le coffre, vous pose le minimum de questions, et écrit `Conventions/Conventions du coffre.md` — le fichier dont tout le reste dépend. Ensuite, parlez normalement : « note ça », « qu'est-ce qu'on sait sur X », « ingère ce fichier », « traite ma boîte ».
 
-`/vault-brain status` fait le point et vous dit, entre autres, si le coffre a bien été trouvé — c'est la commande à lancer si vous avez l'impression que rien ne se passe. `/vault-brain lint` mesure la santé du coffre et propose des corrections sans jamais en appliquer d'office.
+Deux autres gestes utiles, à demander de la même façon :
+
+- **« fais le point sur le coffre »** (`/vault-brain status`) — le tableau de bord. Il vous dit, entre autres, si le coffre a bien été trouvé : c'est ce qu'il faut lancer si vous avez l'impression que rien ne se passe, car trois des quatre hooks se désactivent **en silence** quand la variable manque.
+- **« vérifie la santé du coffre »** (`/vault-brain lint`) — l'audit. Il mesure et propose des corrections, sans jamais en appliquer d'office.
 
 ## Pour aller plus loin
 
