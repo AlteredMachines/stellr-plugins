@@ -54,7 +54,7 @@ Dans tous les cas, respecte les majuscules des noms propres tels que le coffre l
 
 ### L'unique exception : les livrables de skills (`Output-<skill>/`)
 
-Les skills qui produisent un rapport le deposent dans le coffre pour qu'il se lise dans Obsidian, sous `Output-<skill>/` — par exemple `Output-<skill>/<sujet>-<date>-v<N>.md`.
+Les skills qui produisent un rapport le deposent dans le coffre pour qu'il se lise dans Obsidian, sous `Output-<skill>/`, nommes `<sujet>-<date>-v<N>` — par exemple `Output-<skill>/rapport-mensuel-2026-08-04-v2.md`.
 
 **Leur nom reste en kebab-case, et c'est voulu.** Ce n'est pas un titre, c'est un identifiant machine impose par la skill qui l'ecrit, et le suffixe **`-v{N}` est le mecanisme qui garantit qu'un nouveau run cree une version au lieu d'ecraser la precedente**. Renommer en Title Case casserait cette garantie de non-perte. Entre deux conventions, celle qui protege une donnee l'emporte sur celle qui la range.
 
@@ -67,7 +67,7 @@ Consequences pratiques :
 
 ## Où ranger la note (arbre de placement)
 
-**L'arbre de placement vit dans le coffre**, au bloc `brain-arbre` de `Conventions/Conventions du coffre.md` : une ligne par dossier, avec son critère et ses drapeaux. Lis-le avant de ranger — ne le devine pas, et ne le code jamais ici. Les lignes sont en général des dossiers de premier niveau, mais **un sous-dossier a la sienne quand il mérite un drapeau que son parent n'a pas** : `Studio/` sans drapeau, et `Studio/Prospection/` avec `confirmer` parce que lui seul porte des données nominatives.
+**L'arbre de placement vit dans le coffre**, au bloc `brain-arbre` de `Conventions/Conventions du coffre.md` : une ligne par dossier, avec son critère et ses drapeaux. Lis-le avant de ranger — ne le devine pas, et ne le code jamais ici. Les lignes sont en général des dossiers de premier niveau, mais **un sous-dossier a la sienne quand il mérite un drapeau que son parent n'a pas** : `Projets/` sans drapeau, et `Projets/Entretiens/` avec `confirmer` parce que lui seul porte des données nominatives.
 
 Décide dans cet ordre :
 

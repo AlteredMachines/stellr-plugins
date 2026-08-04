@@ -155,7 +155,7 @@ if [ "$MODE" = "--conf" ]; then
   # « la ligne la plus specifique gagne » (references/conventions.md, references/setup.md)
   # etait purement doctrinale ; ce tri la rend mecanique — la premiere correspondance est
   # desormais la bonne, au lieu de dependre de l'ordre de saisie d'un fichier edite a la
-  # main. Cas reel : Studio/ et Studio/Prospection/ cohabitent, et seul le second porte
+  # main. Cas type : Projets/ et Projets/Entretiens/ cohabitent, et seul le second porte
   # « confirmer ». Tri STABLE (-s) : a longueur egale, l'ordre du fichier est conserve.
   printf '%s\n' "$CONF_RAW" \
     | awk -F'\t' '$1=="arbre" { print length($2) "\t" "arbre=" $2 "|" $3 "|" $4 }' \

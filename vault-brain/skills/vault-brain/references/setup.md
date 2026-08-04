@@ -93,13 +93,13 @@ Le fichier taxonomie est la **source** des critères ; `brain-arbre` n'en est qu
 
 **Une seule question, la seule qui ne se mesure pas :** « lesquels de ces dossiers — **ou lesquels de leurs sous-dossiers** — contiennent des données sensibles ? » Leur ligne reçoit le drapeau `confirmer` : Claude demandera avant d'y écrire. C'est le remplacement exact de la règle jadis codée « confirme avant d'écrire dans `Clients/` » — elle devient une propriété du coffre, et non plus une opinion de la skill.
 
-**Un sous-dossier peut avoir sa propre ligne** quand il mérite un drapeau que son parent n'a pas, et la question doit permettre de le désigner. Rencontré le 2026-08-04 en écrivant le fichier d'un vrai coffre : `Studio/Prospection/` porte des données de prospects nominatives et prend `confirmer`, quand le reste de `Studio/` n'en a aucun besoin. **La ligne la plus spécifique gagne** — deux lignes peuvent couvrir le même chemin, c'est la plus longue qui s'applique.
+**Un sous-dossier peut avoir sa propre ligne** quand il mérite un drapeau que son parent n'a pas, et la question doit permettre de le désigner. Le cas est courant : `Projets/Entretiens/` porte des comptes rendus nominatifs et prend `confirmer`, quand le reste de `Projets/` n'en a aucun besoin. **La ligne la plus spécifique gagne** — deux lignes peuvent couvrir le même chemin, c'est la plus longue qui s'applique.
 
 ````markdown
 ```brain-arbre
 Clients/	un client	confirmer
-Studio/	interne au studio
-Studio/Prospection/	prospects nominatifs	confirmer
+Projets/	un projet en cours
+Projets/Entretiens/	entretiens nominatifs	confirmer
 Références/	← à compléter : qu'est-ce qui va ici ?
 ```
 ````

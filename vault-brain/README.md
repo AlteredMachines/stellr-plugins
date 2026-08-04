@@ -4,7 +4,10 @@ Perpetual memory for Claude Code, backed by an Obsidian vault. The vault *is* th
 second brain — vault-brain reads and writes it directly, in the vault's own
 conventions, and prefers writing nothing over adding clutter.
 
-Part of the [`altered-claude`](https://github.com/AlteredMachines/altered-claude-skills) marketplace.
+Install: `claude plugin marketplace add AlteredMachines/vault-brain`, then
+`claude plugin install vault-brain@vault-brain`. The [root README](../README.md)
+walks through the whole setup — Obsidian prerequisite, `VAULT_BRAIN_PATH`, first
+command.
 
 ## What it does
 
@@ -122,7 +125,7 @@ Two fenced blocks in that file are parsed by `lint.sh` (**real tabs**, not space
 | Block | Lines | Keys / fields |
 |---|---|---|
 | `brain-conf` | `key<TAB>value` | `nommage` (`title-case-fr` · `title-case-en` · `libre`) · `nommage-controle` (`on` · `off`) · `granularite` (`substantielle` · `atomique`) · `arbitrage` (`expert` · `assiste`) · `langue` (`fr` · `en`) |
-| `brain-arbre` | `path<TAB>criterion<TAB>flags` | usually one line per top-level folder, but **a sub-folder gets its own line when it deserves a flag its parent does not** (`Studio/` bare, `Studio/Prospection/` with `confirmer`). When two lines cover the same path, **the most specific — the longest — wins**; `--conf` prints them longest-first so the first match is the right one. The only flag is `confirmer` (ask before writing there) |
+| `brain-arbre` | `path<TAB>criterion<TAB>flags` | usually one line per top-level folder, but **a sub-folder gets its own line when it deserves a flag its parent does not** (`Projets/` bare, `Projets/Entretiens/` with `confirmer`). When two lines cover the same path, **the most specific — the longest — wins**; `--conf` prints them longest-first so the first match is the right one. The only flag is `confirmer` (ask before writing there) |
 
 Without the file the skill degrades to **neutral** — no placement tree, naming check
 off, `granularite=substantielle`, `arbitrage=expert`, `langue=fr`. That is a silence,
@@ -150,3 +153,9 @@ After installing or updating, **restart Claude Code** so the hooks load.
   Case-insensitive matching uses `awk index(tolower(...))` instead.
 - `find -not -path` filters silently fail with absolute Windows-style paths under
   MSYS: always `cd` into the vault and use relative paths.
+
+## Provenance
+
+Dérivé de `AlteredMachines/altered-claude-skills` @ `ee4f12a` (2026-08-04). Les
+correctifs de fond se portent des deux côtés — il n'y a pas de synchronisation
+automatique.

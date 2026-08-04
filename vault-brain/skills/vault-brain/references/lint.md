@@ -5,7 +5,7 @@ Audit de santé **réglé sur les conventions du coffre lui-même** — celles q
 ⚠️ **Lis d'abord ce que le coffre déclare, avant d'interpréter le moindre constat.** Sans le fichier de conventions, le lint dégrade en **neutre** : aucun arbre de placement connu, contrôle du nommage éteint, `granularite=substantielle`, `arbitrage=expert`. Deux endroits le disent :
 
 - la ligne **`Conventions du coffre : …`** du bloc `=== MESURES ===` (donc de `--status` comme du rapport complet) — soit le chemin du fichier avec ses quatre valeurs effectives, soit `ABSENTES — lance /vault-brain setup…` ;
-- **`lint.sh --conf`**, qui restitue la configuration entière : les cinq clés avec leur provenance (`(coffre)` ou `(defaut)`) et une ligne `arbre=<chemin>|<critère>|<drapeaux>` par dossier déclaré, **triées de la plus spécifique à la moins spécifique** (`Studio/Prospection/` avant `Studio/`) — la première qui correspond est donc la bonne. Une clé marquée `(defaut)` alors que le fichier existe signale une ligne non lue : tabulation manquante, faute de frappe, ou bloc mal fermé.
+- **`lint.sh --conf`**, qui restitue la configuration entière : les cinq clés avec leur provenance (`(coffre)` ou `(defaut)`) et une ligne `arbre=<chemin>|<critère>|<drapeaux>` par dossier déclaré, **triées de la plus spécifique à la moins spécifique** (`Projets/Entretiens/` avant `Projets/`) — la première qui correspond est donc la bonne. Une clé marquée `(defaut)` alors que le fichier existe signale une ligne non lue : tabulation manquante, faute de frappe, ou bloc mal fermé.
 
 ## Deux régimes : le contrôle à l'écriture, l'audit à la demande
 

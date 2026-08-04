@@ -2,7 +2,7 @@
 
 Journal d'auto-amélioration de la skill, sur un modèle éprouvé : une entrée par leçon, promue en règle à la troisième occurrence. **Anonymiser tout détail client** — ce fichier est publié avec la skill ; le détail vit dans `_meta/log.md` du coffre.
 
-**Différence avec les autres skills** : vault-brain n'a pas de « runs » discrets — elle tourne à chaque session, via les hooks et les gestes. Les entrées sont donc **événementielles**, pas par run. Consigner une leçon quand l'un de ces déclencheurs se produit :
+**Pourquoi une entrée n'est rattachée à aucune exécution** : vault-brain ne se lance pas par lots, avec un début et une fin nets. Elle tourne en continu — à chaque session, par ses hooks, et au fil des gestes en langage naturel. Il n'existe donc aucune unité d'exécution à laquelle accrocher une leçon : les entrées sont **événementielles**. Consigner une leçon quand l'un de ces déclencheurs se produit :
 
 - une **recherche a demandé plus de deux rebonds** (hot → MOC → note aurait dû suffire) ;
 - une note a été **mal placée puis déplacée**, ou mal taggée puis corrigée ;
