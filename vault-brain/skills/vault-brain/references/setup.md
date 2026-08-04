@@ -13,9 +13,17 @@ Le critère est le **nombre de notes de savoir** du coffre. Ne le compte pas à 
 **D'abord, localise le script** — son chemin dépend de l'installation, et il n'est jamais dans le dossier courant de la session :
 
 ```bash
-LINT=$(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" -name lint.sh -path '*vault-brain*' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+LINT=""
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  if [ -z "$LINT" ] || [ "$f" -nt "$LINT" ]; then LINT=$f; fi
+done <<EOF
+$(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" -name lint.sh -path '*vault-brain*' -type f 2>/dev/null)
+EOF
 if [ -n "$LINT" ]; then echo "$LINT" && bash "$LINT" --status; else echo "INTROUVABLE la ou les plugins s'installent — elargis : find ~ -name lint.sh -path '*vault-brain*' 2>/dev/null | head"; fi
 ```
+
+⚠️ **La boucle n'est pas une coquetterie non plus.** Le raccourci qu'on écrirait spontanément — `find … -printf '%T@ %p\n' | sort -rn` — est une **extension GNU** : sur macOS, `find` répond `-printf: unknown primary or operator`, `LINT` reste vide, et le message d'échec conclut « le plugin n'est pas installé » alors qu'il l'est. Un faux diagnostic sur la toute première commande du document. La comparaison deux à deux avec `-nt` que bash porte partout donne le même fichier sans rien demander au système. Et n'y substitue pas `-exec ls -1t {} +` : avec `+`, chaque lot est trié séparément et la première ligne n'est pas le maximum global.
 
 ⚠️ Le test `[ -n "$LINT" ]` n'est pas de la coquetterie : sans lui, un coffre où la recherche ne trouve rien affiche `INTROUVABLE` **puis** `bash: : No such file or directory` et un code de sortie 127 — deux messages contradictoires sur la toute première ligne qu'on demande de taper.
 
@@ -179,7 +187,7 @@ Ce fichier n'est pas une note de plus : dès qu'il existe, il **change le compor
 **1. Éprouver les blocs machine hors du coffre.** Écris le candidat dans un fichier temporaire, puis monte un coffre-sonde qui ne contient que lui :
 
 ```bash
-PROBE=$(mktemp -d) && mkdir -p "$PROBE/Conventions" \
+PROBE=$(mktemp -d "${TMPDIR:-/tmp}/vault-brain-probe.XXXXXX") && mkdir -p "$PROBE/Conventions" \
   && cp "<le candidat, écrit hors du coffre>" "$PROBE/Conventions/Conventions du coffre.md" \
   && VAULT_BRAIN_PATH="$PROBE" bash "<chemin du lint>" --conf; rm -rf "$PROBE"
 ```

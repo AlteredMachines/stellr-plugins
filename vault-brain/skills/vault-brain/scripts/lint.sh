@@ -32,7 +32,7 @@ set -u
 # differentes ; sans cette ligne, un correctif ecrit le matin passe pour actif alors qu'il
 # attend un push + « /plugin marketplace update » (et NON un /reload-plugins, qui recharge
 # l'installe sans aller chercher les commits). La version se lit, le chemin dit lequel parle.
-SCRIPT_VERSION="3.4 (2026-08-04)"
+SCRIPT_VERSION="3.5 (2026-08-04)"
 
 VAULT="${VAULT_BRAIN_PATH:-}"
 HOT_BUDGET_WORDS=2000
@@ -40,6 +40,42 @@ LOG_MAX_KB=200
 STALE_DAYS=30
 STUB_BYTES=900
 PURGE_DAYS=30
+
+# --- days_civil <date> : jours depuis 1970-01-01, sans « date -d » ----------
+# « date -d » est une extension GNU. Sur BSD (macOS) elle echoue, le repli « || echo "" »
+# avale l'echec, et DEUX mesures disparaissent SANS UN MOT : les actifs perimes ne
+# signalent plus aucune note datee, et la purge d'inbox ne se declenche plus pour un
+# brouillon tamponne — c'est-a-dire pour tous. La panne muette est la classe de defaut
+# la plus chere de ce depot ; elle ne doit pas venir d'un outil.
+#
+# L'arithmetique civile ci-dessous (formule days_from_civil de Howard Hinnant, awk
+# POSIX) n'appelle rien : elle rend le meme nombre sur tout systeme. Elle est aussi
+# plus juste que ce qu'elle remplace — « (maintenant - minuit local) / 86400 » derape
+# d'un jour quand l'intervalle traverse un changement d'heure, la ou une difference de
+# jours civils est exacte par construction.
+#
+# Rend VIDE sur tout ce qui n'est pas une date AAAA-MM-JJ (ou AAAA/MM/JJ) reellement
+# existante — jour hors du mois refuse, annee bissextile comprise. Les deux appelants
+# sautent alors la mesure, exactement comme ils sautaient un « date -d » en echec.
+#
+# « </dev/null » n'est pas decoratif : les deux appels vivent DANS une boucle
+# « while read », et un awk qui lirait stdin lui mangerait ses lignes.
+days_civil() {
+  awk -v s="$1" 'BEGIN {
+    if (split(s, a, "[-/]") != 3) exit
+    if (a[1] !~ /^[0-9][0-9][0-9][0-9]$/ || a[2] !~ /^[0-9][0-9]?$/ || a[3] !~ /^[0-9][0-9]?$/) exit
+    y = a[1] + 0; m = a[2] + 0; d = a[3] + 0
+    if (m < 1 || m > 12) exit
+    split("31 28 31 30 31 30 31 31 30 31 30 31", dim, " ")
+    leap = ((y % 4 == 0 && y % 100 != 0) || y % 400 == 0)
+    if (d < 1 || d > dim[m] + ((m == 2 && leap) ? 1 : 0)) exit
+    if (m <= 2) { y--; m += 12 }
+    era = int((y >= 0 ? y : y - 399) / 400); yoe = y - era * 400
+    doy = int((153 * (m - 3) + 2) / 5) + d - 1
+    doe = yoe * 365 + int(yoe / 4) - int(yoe / 100) + doy
+    print era * 146097 + doe - 719468
+  }' </dev/null
+}
 
 usage() {
   echo "Usage :"
@@ -386,15 +422,18 @@ inbox_pending=0
 # Purgeables : tampon frontmatter "traite:" fait foi, repli mtime si absent.
 : > "$WORK/purgeable.txt"
 traite_dir=$(find _Inbox -maxdepth 1 -type d -name 'Trait*' 2>/dev/null | head -1)
-now_epoch=$(date +%s)
+# Le jour courant passe par la MEME formule que les dates lues : « date +%Y-%m-%d » est
+# POSIX, et melanger deux sources reviendrait a comparer deux unites differentes.
+TODAY_DAYS=$(days_civil "$(date +%Y-%m-%d)")
+[ -n "$TODAY_DAYS" ] || { echo "ERREUR : date du jour illisible (date +%Y-%m-%d)." >&2; exit 1; }
 if [ -n "$traite_dir" ]; then
   while IFS= read -r f; do
     [ -n "$f" ] || continue
     stamp=$(awk 'NR==1&&$0!="---"{exit} NR>1&&$0=="---"{exit} /^traite:/{print $2; exit}' "$f")
     age_ok=""
     if [ -n "$stamp" ]; then
-      stamp_epoch=$(date -d "$stamp" +%s 2>/dev/null || echo "")
-      [ -n "$stamp_epoch" ] && [ $(( (now_epoch - stamp_epoch) / 86400 )) -gt "$PURGE_DAYS" ] && age_ok=1
+      stamp_days=$(days_civil "$stamp")
+      [ -n "$stamp_days" ] && [ $(( TODAY_DAYS - stamp_days )) -gt "$PURGE_DAYS" ] && age_ok=1
     else
       [ -n "$(find "$f" -mtime +$PURGE_DAYS 2>/dev/null)" ] && age_ok=1
     fi
@@ -566,8 +605,8 @@ while IFS= read -r f; do
     if [ -z "$d" ]; then
       echo "  [$s] date=AUCUNE — $n"; stale=1
     else
-      d_epoch=$(date -d "$d" +%s 2>/dev/null || echo "")
-      if [ -n "$d_epoch" ] && [ $(( (now_epoch - d_epoch) / 86400 )) -gt "$STALE_DAYS" ]; then
+      d_days=$(days_civil "$d")
+      if [ -n "$d_days" ] && [ $(( TODAY_DAYS - d_days )) -gt "$STALE_DAYS" ]; then
         echo "  [$s] date=$d — $n"; stale=1
       fi
     fi

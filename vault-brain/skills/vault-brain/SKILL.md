@@ -132,9 +132,17 @@ Dans `scripts/` (bash pur — `jq` absent de la machine, fins de ligne LF, **jam
 ⚠️ **Localise le script avant de l'appeler — `bash scripts/lint.sh` en relatif échoue.** Le dossier de la skill installée n'est jamais le dossier courant de la session, et `$CLAUDE_PLUGIN_ROOT` est **vide hors hook** (il n'est posé que pour les hooks : y recourir donne un chemin faux, pas une erreur lisible). Mesuré le 2026-08-04 :
 
 ```bash
-LINT=$(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" -name lint.sh -path '*vault-brain*' -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
+LINT=""
+while IFS= read -r f; do
+  [ -n "$f" ] || continue
+  if [ -z "$LINT" ] || [ "$f" -nt "$LINT" ]; then LINT=$f; fi
+done <<EOF
+$(find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" -name lint.sh -path '*vault-brain*' -type f 2>/dev/null)
+EOF
 if [ -n "$LINT" ]; then echo "$LINT" && bash "$LINT" --status; else echo "INTROUVABLE la ou les plugins s'installent — elargis : find ~ -name lint.sh -path '*vault-brain*' 2>/dev/null | head"; fi
 ```
+
+La boucle remplace un `find -printf '%T@ %p\n' | sort -rn` qui n'existe **que** sur le `find` de GNU : sur macOS il rend `-printf: unknown primary or operator`, `LINT` reste vide, et le message d'échec annonce que le plugin n'est pas installé alors qu'il l'est. La comparaison deux à deux avec `-nt` désigne le même fichier partout.
 
 **Note le chemin** : c'est lui que remplacent les `<chemin du lint>` de ce fichier et des références (`find.sh` est son voisin de dossier). L'état d'un shell ne survit pas d'une commande à l'autre — la variable `LINT` ne vaut que pour cette ligne-là. Plusieurs copies coexistent (une par version installée) : la commande prend la plus récente, et la ligne `Script :` de la sortie nomme celle qui a réellement parlé. Protocole complet : `references/setup.md` § 1.
 
