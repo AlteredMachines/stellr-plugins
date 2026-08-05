@@ -27,11 +27,12 @@
 set -u
 
 # Identite du script — affichee par --status et en tete de chaque avertissement --file.
-# Raison d'etre (2026-07-28, re-observe le 2026-08-03) : le hook execute le plugin
-# INSTALLE (CLAUDE_PLUGIN_ROOT), pas le repo de dev. Deux fichiers, meme nom, versions
-# differentes ; sans cette ligne, un correctif ecrit le matin passe pour actif alors qu'il
-# attend un push + « /plugin marketplace update » (et NON un /reload-plugins, qui recharge
-# l'installe sans aller chercher les commits). La version se lit, le chemin dit lequel parle.
+# Raison d'etre (2026-07-28, re-observe le 2026-08-03) : le hook execute la copie
+# INSTALLEE, pas le repo de dev. Deux fichiers, meme nom, versions differentes ; sans
+# cette ligne, un correctif ecrit le matin passe pour actif alors qu'il attend d'etre
+# propage — « /plugin marketplace update » en marketplace (et NON un /reload-plugins, qui
+# recharge l'installe sans aller chercher les commits), un remplacement de dossier en
+# installation manuelle. La version se lit, le chemin dit lequel parle.
 SCRIPT_VERSION="3.5 (2026-08-04)"
 
 VAULT="${VAULT_BRAIN_PATH:-}"

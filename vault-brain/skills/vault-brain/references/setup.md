@@ -33,14 +33,14 @@ if [ -n "$LINT" ]; then echo "$LINT" && bash "$LINT" --status; else echo "INTROU
 
 - **elle trouve quelque chose hors de la racine cherchée** → prends ce chemin, et signale-le : l'installation est à un endroit inhabituel, les commandes suivantes de ce document marcheront quand même ;
 - **elle ne trouve rien et tu travailles depuis un clone du dépôt** (développement, test avant installation) → le chemin est simplement `vault-brain/skills/vault-brain/scripts/lint.sh` à la racine du clone. Rien n'est cassé, le plugin n'est pas installé, c'est tout ;
-- **elle ne trouve rien et tu n'as pas de clone** → le plugin n'est pas installé. `claude plugin marketplace add …` puis `claude plugin install vault-brain`, et relance une session.
+- **elle ne trouve rien et tu n'as pas de clone** → la skill n'est pas installée. Selon la voie retenue : `claude plugin marketplace add …` puis `claude plugin install vault-brain@stellr` (marketplace), ou la pose du dossier décrite dans `INSTALLATION.md` (manuelle). Puis relance une session.
 
 **Note ce chemin** : les trois autres commandes de ce document s'écrivent `bash <chemin du lint> …`. L'état d'un shell ne survit pas d'une commande à l'autre — la variable `LINT` ne vaut que pour cette ligne-là.
 
 Deux pièges mesurés le 2026-08-04, chacun capable de faire échouer la première ligne qu'on demande de taper :
 
 - **`$CLAUDE_PLUGIN_ROOT` n'est pas la solution.** La variable est **vide** dans un shell lancé depuis une session : elle n'est posée que pour les hooks, où `hooks.json` s'en sert quatre fois. Écrire `bash "$CLAUDE_PLUGIN_ROOT/…/lint.sh"` produit un chemin absolu faux (`/skills/…`) — donc une erreur qui ne dit pas sa cause, au lieu d'un `No such file` lisible. Re-mesure : `echo "[${CLAUDE_PLUGIN_ROOT:-vide}]"`.
-- **Plusieurs copies coexistent** — une par version installée, plus le clone du marketplace : 8 sur le poste de référence. La commande ci-dessus prend la **plus récente par date**, et la ligne `Script :` de la sortie nomme celle qui a réellement parlé. Vérifie-la : le même jour, la copie installée annonçait `v3.2` quand le repo était en `v3.3` — un correctif poussé mais non rechargé est inactif, et rien d'autre ne le dit.
+- **Plusieurs copies peuvent coexister** — en marketplace, une par version installée plus le clone du marketplace : 8 sur le poste de référence ; en installation manuelle, une seule, sous `~/.claude/skills/`. La commande ci-dessus prend la **plus récente par date**, et la ligne `Script :` de la sortie nomme celle qui a réellement parlé. Vérifie-la : le même jour, la copie installée annonçait `v3.2` quand le repo était en `v3.3` — un correctif poussé mais non propagé est inactif, et rien d'autre ne le dit.
 
 La ligne `Notes de savoir :` du bloc `=== MESURES ===` donne le compte :
 
