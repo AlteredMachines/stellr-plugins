@@ -126,6 +126,19 @@ else
   fail=1
 fi
 
+# Le code 2 n'est pas un detail de forme : en PostToolUse, c'est LUI qui fait remonter
+# stderr a Claude. A 0, le hook peut ecrire LIEN CASSE sur stderr et n'etre lu par
+# personne : le constat existe, il est adresse a personne. C'est le silence meme que ce
+# fichier existe pour empecher. La comparaison ci-dessus ne l'attrape pas, elle est
+# satisfaite par DEUX ZEROS ; l'egalite des codes ne dit rien de leur valeur. On l'affirme.
+if [ "$rc_esc" = "2" ]; then
+  echo "-- chemin ECHAPPE : exit 2, le constat remonte a Claude : OK"
+else
+  echo "-- chemin ECHAPPE : exit $rc_esc au lieu de 2 : FAIL"
+  echo "        A ce code, stderr n'est pas remonte : le constat est ecrit pour personne."
+  fail=1
+fi
+
 # Le filtrage se fait APRES la capture, jamais dans un tube : « $? » derriere un tube
 # est celui de grep, pas celui du hook, et la comparaison des codes ne dirait plus rien.
 raw_loc=$(run_locale_absente "$esc"); rc_loc=$?
