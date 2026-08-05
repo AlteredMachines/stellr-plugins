@@ -91,7 +91,7 @@ plutil -lint ~/.claude/settings.json
 grep -c 'brain-.*\.sh' ~/.claude/settings.json
 ```
 
-`plutil` est livré avec macOS, rien à installer. La première commande doit répondre `~/.claude/settings.json: OK` — toute autre sortie signifie que le fichier n'est pas du JSON valide : corrigez avant d'aller plus loin, sinon **aucun** hook ne se chargera, en silence. La seconde doit rendre `4` : un nombre plus petit signifie qu'une des quatre entrées a disparu pendant la fusion — relisez le bloc ci-dessus et comparez-le à ce qui est réellement écrit dans votre fichier.
+`plutil` est livré avec macOS, rien à installer. La première commande doit répondre `~/.claude/settings.json: OK` — toute autre sortie signifie que le fichier n'est pas du JSON valide : corrigez avant d'aller plus loin, sinon **aucun** hook ne se chargera, en silence. La seconde doit rendre `4` : un nombre plus petit signifie qu'une des quatre entrées a disparu pendant la fusion — relisez le bloc ci-dessus et comparez-le à ce qui est réellement écrit dans votre fichier. Ce décompte porte sur des **lignes**, pas sur la structure JSON : il attrape l'entrée perdue tant que votre fichier garde la mise en forme du bloc ci-dessus, mais un `settings.json` réécrit sur une seule ligne lui fera répondre `1` sans que rien ne manque.
 
 ## 3. Redémarrer Claude Code — une fois
 
@@ -126,7 +126,7 @@ for h in session-start recall note-check session-stop; do
 done
 ```
 
-   Quatre `OK` attendus. Ce contrôle porte sur les **fichiers sur le disque**, pas sur ce qui est réellement enregistré dans `settings.json` : il ne peut pas voir une entrée de hook perdue pendant la fusion du § 2. C'est le `grep -c` posé là-bas, sur `settings.json`, qui garantit que les quatre sont enregistrées ; celui-ci garantit seulement que les scripts qu'elles visent existent bien sur le disque.
+   Quatre `OK` attendus. Ce contrôle porte sur les **fichiers sur le disque**, pas sur ce qui est réellement enregistré dans `settings.json` : il ne peut pas voir une entrée de hook perdue pendant la fusion du § 2. C'est le `grep -c` posé là-bas, sur `settings.json`, qui compte les quatre entrées — sur le texte du fichier, pas sur sa structure, avec la limite dite au § 2 ; celui-ci vérifie seulement que les scripts qu'elles visent existent bien sur le disque.
 
 3. **Provoquez le contrôle d'écriture.** Demandez à Claude d'écrire, **dans un dossier de notes existant — pas dans `_Inbox/`**, qui échappe délibérément à ce contrôle, une note d'essai contenant un lien vers une note qui n'existe pas, par exemple `[[Carte qui n existe pas]]`. Un avertissement `LIEN CASSE` doit remonter dans la réponse. C'est Claude, pas vous, qui choisit l'emplacement exact : demandez-le-lui, puis supprimez la note d'essai à cet endroit.
 
