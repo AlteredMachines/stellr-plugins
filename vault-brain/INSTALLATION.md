@@ -12,7 +12,7 @@ Faites-en donc une copie, ou mettez-le sous git, avant d'aller plus loin. Le log
 
 Cette page s'adresse à qui ne peut pas lancer `claude plugin marketplace add` — le plus souvent une restriction posée par un administrateur Claude Enterprise. Elle pose le contenu d'une archive à la main, dossier par dossier, là où l'installation par marketplace l'aurait fait pour vous.
 
-Elle suppose que les **hooks au niveau utilisateur** et les **skills personnelles** restent, eux, autorisés — seule la commande `marketplace add` est bloquée. Si le § 5 ne montre aucun des trois contrôles attendus, le § 7 dit précisément quoi en conclure : ce n'est pas forcément une erreur de votre part.
+Elle suppose que les **hooks au niveau utilisateur** et les **skills personnelles** restent, eux, autorisés — seule la commande `marketplace add` est bloquée. Si les contrôles du § 5 n'aboutissent pas, le § 7 dit précisément quoi en conclure : ce n'est pas forcément une erreur de votre part.
 
 Deux prérequis, avant de commencer :
 
@@ -32,7 +32,13 @@ Décompressez l'archive reçue, puis déplacez le dossier `vault-brain` qu'elle 
 └── hooks/
 ```
 
-⚠️ Sur macOS, `~/.claude` est un dossier masqué : le Finder ne l'affiche pas. Passez par **Aller ▸ Aller au dossier…** (⇧⌘G), puis tapez `~/.claude/skills`. Si `skills` n'existe pas encore, créez-le.
+⚠️ Sur macOS, `~/.claude` est un dossier masqué : le Finder ne l'affiche pas. Et **on ne peut pas « aller » à un dossier qui n'existe pas** — `skills` peut très bien manquer, il n'est créé que par une première skill personnelle. Créez-le donc d'abord, dans un terminal ; la commande ne fait rien s'il est déjà là :
+
+```bash
+mkdir -p ~/.claude/skills
+```
+
+Ensuite seulement, le Finder sait vous y emmener : **Aller ▸ Aller au dossier…** (⇧⌘G), puis tapez `~/.claude/skills`.
 
 Contrôle de l'étape :
 
@@ -91,7 +97,7 @@ plutil -lint ~/.claude/settings.json
 grep -c 'brain-.*\.sh' ~/.claude/settings.json
 ```
 
-`plutil` est livré avec macOS, rien à installer. La première commande doit répondre `~/.claude/settings.json: OK` — toute autre sortie signifie que le fichier n'est pas du JSON valide : corrigez avant d'aller plus loin, sinon **aucun** hook ne se chargera, en silence. La seconde doit rendre `4` : un nombre plus petit signifie qu'une des quatre entrées a disparu pendant la fusion — relisez le bloc ci-dessus et comparez-le à ce qui est réellement écrit dans votre fichier. Ce décompte porte sur des **lignes**, pas sur la structure JSON : il attrape l'entrée perdue tant que votre fichier garde la mise en forme du bloc ci-dessus, mais un `settings.json` réécrit sur une seule ligne lui fera répondre `1` sans que rien ne manque.
+`plutil` est livré avec macOS, rien à installer. La première commande doit répondre par une ligne **qui se termine par `: OK`**. Ne comparez pas le début de la ligne à ce que vous avez tapé : le shell remplace `~` par votre dossier personnel avant même que `plutil` ne soit appelé, si bien que la sortie s'écrit `/Users/<vous>/.claude/settings.json: OK`. C'est normal, et c'est le `: OK` final qui fait foi. Une sortie qui ne s'y termine pas signifie que le fichier n'est pas du JSON valide : corrigez avant d'aller plus loin, sinon **aucun** hook ne se chargera, en silence. La seconde doit rendre `4` : un nombre plus petit signifie qu'une des quatre entrées a disparu pendant la fusion — relisez le bloc ci-dessus et comparez-le à ce qui est réellement écrit dans votre fichier. Ce décompte porte sur des **lignes**, pas sur la structure JSON : il attrape l'entrée perdue tant que votre fichier garde la mise en forme du bloc ci-dessus, mais un `settings.json` réécrit sur une seule ligne lui fera répondre `1` sans que rien ne manque.
 
 ## 3. Redémarrer Claude Code — une fois
 
@@ -109,13 +115,41 @@ Dans cette nouvelle session, demandez à Claude, en toutes lettres :
 
 Le raccourci `/vault-brain setup` fait la même chose, mais **n'est pas une entrée de la palette `/`** : c'est la skill qui le reconnaît en langage naturel, pas une commande enregistrée. Si la palette vous propose autre chose quand vous tapez `/vault-brain`, ignorez-la — la phrase en français fonctionne toujours.
 
+⚠️ **Si ce premier geste ne donne rien** — Claude dit ne pas trouver le coffre, ne semble pas connaître vault-brain, ou répond à côté — ne réessayez pas et ne corrigez rien au hasard. Allez au **§ 5, contrôle 1** : une seule sortie y nomme la cause, et il n'y en a que trois.
+
 ## 5. Vérifier — trois contrôles qui peuvent échouer
 
-Trois des quatre hooks sont muets par conception : ils n'affichent rien quand tout va bien, pour ne pas parler à chaque message. « Rien ne s'affiche » ne prouve donc rien — voici trois contrôles qui, eux, peuvent réellement échouer.
+**Aucun des quatre hooks n'écrit à l'écran.** Trois se taisent par conception, pour ne pas parler à chaque message ; et celui du démarrage, qui produit bien un texte, l'envoie dans le contexte de Claude — pas sous vos yeux. Vous ne verrez donc, en temps normal, ni bannière ni message d'aucune sorte. **« Rien ne s'affiche » ne prouve rien, ni dans un sens ni dans l'autre** : ne cherchez pas un signe au démarrage, il n'y en a pas.
 
-1. **Au redémarrage, le bloc `=== VAULT BRAIN — Contexte de session ===` apparaît.** Il prouve d'un coup : JSON valide, hooks enregistrés, variable posée, coffre trouvé, mesures calculées.
+Voici trois contrôles qui, eux, produisent une sortie que vous lisez vraiment, et qui peuvent réellement échouer.
 
-   ⚠️ **S'il manque, regardez d'abord ce qui s'affiche à la place.** Une ligne qui commence par `[vault-brain] VAULT_BRAIN_PATH pointe vers un dossier introuvable` (ou `n'est pas definie`) ne veut **pas** dire que les hooks ne se chargent pas — au contraire, elle prouve qu'ils tournent. Elle veut dire que la valeur écrite au § 2 est fausse : relisez-la — barres obliques, chemin complet, sans `~` — corrigez-la, puis redémarrez à nouveau. Ce n'est que si **rien du tout** n'apparaît — ni bannière, ni ligne `[vault-brain]` — qu'il faut vous arrêter et lire le § 7.
+1. **Demandez le tableau de bord.** Dans la session ouverte au § 4, demandez à Claude, en toutes lettres :
+
+   > fais le point sur le coffre
+
+   Sa réponse doit contenir un bloc `=== MESURES ===`, et dedans ces deux lignes — les chiffres et la version diffèrent chez vous, la forme non :
+
+   ```
+   Script : lint.sh v3.5 (2026-08-04) — /Users/<vous>/.claude/skills/vault-brain/scripts/lint.sh
+   Notes de savoir : 3 | livrables Output-*/ : 0 | perimetre linte : 3
+   ```
+
+   La ligne `Script :` nomme le fichier qui a réellement répondu, **et d'où** : ce doit être le dossier que vous avez posé au § 1. La ligne `Notes de savoir :` prouve le reste de la chaîne d'un coup — la variable du § 2 a été lue, le coffre a été trouvé à l'endroit qu'elle indique, et les mesures s'y calculent.
+
+   Le même tableau s'obtient depuis un terminal, mais **il faut y reposer la variable à la main** : la clé `env` du § 2 ne vaut que pour les processus lancés par Claude Code, jamais pour votre terminal — l'y oublier produit une erreur qui accuse à tort votre installation.
+
+   ```bash
+   VAULT_BRAIN_PATH="/Users/<vous>/Documents/Obsidian/<MonCoffre>" \
+     bash ~/.claude/skills/vault-brain/scripts/lint.sh --status
+   ```
+
+   **Trois échecs possibles, trois causes distinctes :**
+
+   - **`ERREUR : VAULT_BRAIN_PATH n'est pas definie`**, demandé *en session* — la clé `env` du § 2 n'a pas été lue. Soit `settings.json` n'est pas du JSON valide (refaites le `plutil` du § 2), soit la session n'a pas été rouverte depuis que vous l'avez éditée (§ 3).
+   - **`ERREUR : coffre introuvable a …`** — la variable est bien lue, c'est sa **valeur** qui est fausse. Relisez les trois règles du § 2 : barres obliques, chemin complet depuis la racine, sans `~`, sans barre finale.
+   - **Aucun bloc de mesures, et Claude ne semble pas connaître de coffre** — la skill n'a pas été trouvée. Refaites le contrôle du § 1 : c'est le dossier `vault-brain` qui se déplace, pas son contenu ni son parent ; puis rouvrez une session.
+
+   ⚠️ **Ce contrôle ne dit rien des hooks.** Il prouve la skill, la variable et le coffre — c'est-à-dire tout ce dont dépendent les gestes que vous taperez. Les hooks, eux, ne s'observent pas directement : ce sont le `grep -c` du § 2, sur ce qui est écrit dans `settings.json`, et le contrôle 2 ci-dessous, sur les fichiers du disque, qui en répondent.
 
 2. **Les quatre fichiers existent aux chemins exacts du bloc du § 2** :
 
@@ -128,7 +162,9 @@ done
 
    Quatre `OK` attendus. Ce contrôle porte sur les **fichiers sur le disque**, pas sur ce qui est réellement enregistré dans `settings.json` : il ne peut pas voir une entrée de hook perdue pendant la fusion du § 2. C'est le `grep -c` posé là-bas, sur `settings.json`, qui compte les quatre entrées — sur le texte du fichier, pas sur sa structure, avec la limite dite au § 2 ; celui-ci vérifie seulement que les scripts qu'elles visent existent bien sur le disque.
 
-3. **Provoquez le contrôle d'écriture.** Demandez à Claude d'écrire, **dans un dossier de notes existant — pas dans `_Inbox/`**, qui échappe délibérément à ce contrôle, une note d'essai contenant un lien vers une note qui n'existe pas, par exemple `[[Carte qui n existe pas]]`. Un avertissement `LIEN CASSE` doit remonter dans la réponse. C'est Claude, pas vous, qui choisit l'emplacement exact : demandez-le-lui, puis supprimez la note d'essai à cet endroit.
+3. **Provoquez le contrôle d'écriture.** Demandez à Claude d'écrire, **dans un dossier de notes existant — pas dans `_Inbox/`**, qui échappe délibérément à ce contrôle, une note d'essai contenant un lien vers une note qui n'existe pas, par exemple `[[Carte qui n existe pas]]`. Un avertissement `LIEN CASSE` remonte **normalement** dans la réponse de Claude. C'est Claude, pas vous, qui choisit l'emplacement exact : demandez-le-lui, puis supprimez la note d'essai à cet endroit.
+
+   ⚠️ **Son absence ne prouve pas à elle seule que le hook est mort.** Le hook écrit son constat sur sa sortie d'erreur ; c'est Claude qui le lit et qui décide de vous le rapporter — il le fait presque toujours, jamais par obligation. Un essai muet est un indice, pas un verdict : ce sont le contrôle 2 et la sortie `--status` du contrôle 1 qui tranchent.
 
 ## 6. Mettre à jour, désinstaller
 
@@ -142,14 +178,20 @@ done
 
 ## 7. Si ça ne marche pas
 
-Deux cas distincts.
+⚠️ **Ne partez jamais de « rien ne s'affiche ».** Ce n'est pas un symptôme : c'est l'état normal, hooks chargés comme hooks absents (§ 5). Un diagnostic bâti là-dessus vous ferait réparer une panne qui n'existe pas. Partez de ce qui **produit une sortie** : le contrôle 1, le contrôle 2, et le `grep -c` du § 2.
 
-- **Rien du tout n'apparaît au démarrage — ni bannière, ni ligne `[vault-brain]` — et les quatre `OK` du contrôle 2 sont là.** (Si une ligne `[vault-brain] VAULT_BRAIN_PATH ...` s'affiche à la place de la bannière, ce n'est pas ce cas : relisez le § 5, contrôle 1 — c'est le chemin du coffre qui est faux, pas les hooks.) Les hooks ne se chargent pas, mais **la skill continue de fonctionner** : les gestes en langage naturel, `setup`, `status`, `lint` restent disponibles. Vous êtes en mode dégradé — pas de mémoire chargée au démarrage, pas de rappel en session, pas de contrôle à l'écriture. C'est le cas d'un administrateur qui interdirait aussi les hooks au niveau utilisateur, pas seulement le marketplace.
+Trois cas, dans l'ordre où il faut les écarter.
 
-- **Autre chose.** Une seule sortie suffit à diagnostiquer : `bash <chemin du lint> --status`, qui nomme le script ayant répondu, sa version, le coffre trouvé et ses mesures. Localisez ce chemin par :
+- **Une ligne `[vault-brain] VAULT_BRAIN_PATH …` vous passe sous les yeux.** Vous n'avez pas à la chercher — elle n'apparaît pas toujours, et son absence ne veut rien dire. Mais si vous la voyez, elle dit deux choses d'un coup : les hooks **tournent** (c'est le hook de démarrage qui l'écrit), et la valeur du § 2 est **fausse**. Corrigez-la — barres obliques, chemin complet depuis la racine, sans `~`, sans barre finale — puis redémarrez.
+
+- **Le contrôle 1 échoue.** Ne cherchez pas ailleurs : ses trois sorties d'échec et leurs remèdes sont listés au § 5, sous le contrôle lui-même. Chacune désigne une étape précise de cette page — § 2 pour la clé `env` et sa valeur, § 3 pour le redémarrage, § 1 pour le dossier posé.
+
+- **Le contrôle 1 donne son bloc `=== MESURES ===`, le contrôle 2 rend ses quatre `OK`, le `grep -c` du § 2 rend `4` — et le contrôle 3 reste muet, plusieurs essais de suite.** C'est l'hypothèse qui reste : les hooks ne se chargent pas. Vérifiez-la en demandant à Claude, dans la session, s'il a bien vu un rapport après votre écriture — c'est lui qui reçoit le constat du hook, pas vous. Si non, **la skill continue de fonctionner** : les gestes en langage naturel, `setup`, `status`, `lint` restent disponibles. Vous êtes en mode dégradé — pas de mémoire chargée au démarrage, pas de rappel en session, pas de contrôle à l'écriture. C'est le cas d'un administrateur qui interdirait aussi les hooks au niveau utilisateur, pas seulement le marketplace.
+
+**Dans tous les cas, une seule sortie suffit à trancher** : `bash <chemin du lint> --status`, qui nomme le script ayant répondu, sa version, le coffre trouvé et ses mesures. En installation manuelle ce chemin est connu d'avance — `~/.claude/skills/vault-brain/scripts/lint.sh` — et s'il ne l'était pas :
 
 ```bash
 find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" -name lint.sh -path '*vault-brain*' -type f 2>/dev/null
 ```
 
-  Transmettez cette sortie telle quelle, en disant ce que vous attendiez. Si la commande n'affiche rien du tout, dites-le aussi : c'est déjà une information.
+**Et vous avez un interlocuteur : celui qui est déjà dans la fenêtre.** Collez cette sortie telle quelle dans la session Claude Code et demandez-lui de l'interpréter, en disant ce que vous attendiez — la skill sait lire son propre `--status` et vous dira quelle ligne cloche. Si la commande n'affiche rien du tout, dites-le aussi : c'est déjà une information. Rien de ce que vous collez là ne sort de votre machine autrement que par la conversation que vous avez déjà.

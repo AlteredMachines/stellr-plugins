@@ -144,7 +144,7 @@ if [ -n "$LINT" ]; then echo "$LINT" && bash "$LINT" --status; else echo "INTROU
 
 La boucle remplace un `find -printf '%T@ %p\n' | sort -rn` qui n'existe **que** sur le `find` de GNU : sur macOS il rend `-printf: unknown primary or operator`, `LINT` reste vide, et le message d'échec annonce que le plugin n'est pas installé alors qu'il l'est. La comparaison deux à deux avec `-nt` désigne le même fichier partout.
 
-**Note le chemin** : c'est lui que remplacent les `<chemin du lint>` de ce fichier et des références (`find.sh` est son voisin de dossier). L'état d'un shell ne survit pas d'une commande à l'autre — la variable `LINT` ne vaut que pour cette ligne-là. Plusieurs copies coexistent (une par version installée) : la commande prend la plus récente, et la ligne `Script :` de la sortie nomme celle qui a réellement parlé. Protocole complet : `references/setup.md` § 1.
+**Note le chemin** : c'est lui que remplacent les `<chemin du lint>` de ce fichier et des références (`find.sh` est son voisin de dossier). L'état d'un shell ne survit pas d'une commande à l'autre — la variable `LINT` ne vaut que pour cette ligne-là. Plusieurs copies **peuvent** coexister — en marketplace, une par version installée ; en installation manuelle, une seule, sous `~/.claude/skills/`. La commande prend la plus récente, et la ligne `Script :` de la sortie nomme celle qui a réellement parlé. Protocole complet : `references/setup.md` § 1.
 
 Les deux **rejettent un argument non reconnu** (`exit 2`) plutôt que de retomber en silence sur leur mode par défaut — un silence trompeur coûte plus cher qu'une erreur.
 
