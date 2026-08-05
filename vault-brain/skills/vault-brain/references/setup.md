@@ -465,11 +465,12 @@ Elle se pose dans la clé `env` de `~/.claude/settings.json` :
 ```json
 {
   "env": {
-    "VAULT_BRAIN_PATH": "C:/Users/<moi>/Documents/Obsidian/<MonCoffre>"
+    "VAULT_BRAIN_PATH": "/Users/<moi>/Documents/Obsidian/<MonCoffre>"
   }
 }
 ```
 
+- **La forme du chemin dépend du système** : `/Users/<moi>/…` sous macOS, `/home/<moi>/…` sous Linux, `C:/Users/<moi>/…` sous Windows. L'exemple ci-dessus n'en privilégie aucun — recopiez celui de votre machine, pas celui du bloc.
 - **En barres obliques**, y compris sous Windows. Les contre-obliques fonctionnent mais doivent être doublées en JSON (`C:\\Users\\…`) et restent fragiles sous MSYS : inutile de propager ce format.
 - **Pas de barre oblique finale**, pas de guillemets dans la valeur, pas de `~`.
 - La clé `env` est lue **au démarrage de la session** : après modification, il faut en ouvrir une nouvelle.

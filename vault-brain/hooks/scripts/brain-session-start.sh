@@ -6,7 +6,10 @@ VAULT="${VAULT_BRAIN_PATH:-}"
 if [ -z "$VAULT" ]; then
   echo "[vault-brain] VAULT_BRAIN_PATH n'est pas definie : la memoire du coffre est inactive."
   echo "[vault-brain] Ajoute-la dans la cle \"env\" de ~/.claude/settings.json, en barres obliques :"
-  echo "[vault-brain]   \"env\": { \"VAULT_BRAIN_PATH\": \"C:/Users/<toi>/Obsidian/<MonCoffre>\" }"
+  # L'exemple ne suppose aucun systeme : c'est le message que voit un lecteur en difficulte,
+  # et INSTALLATION.md l'y envoie explicitement. Un seul exemple Windows y egarait macOS/Linux.
+  echo "[vault-brain]   macOS/Linux : \"env\": { \"VAULT_BRAIN_PATH\": \"/Users/<toi>/Obsidian/<MonCoffre>\" }"
+  echo "[vault-brain]   Windows     : \"env\": { \"VAULT_BRAIN_PATH\": \"C:/Users/<toi>/Obsidian/<MonCoffre>\" }"
   echo "[vault-brain] Puis relance une session et lance /vault-brain setup."
   exit 0
 fi
