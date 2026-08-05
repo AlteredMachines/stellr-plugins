@@ -6,7 +6,7 @@ Cette page installe vault-brain sans passer par `claude plugin marketplace add`.
 
 **Ce plugin écrit dans vos notes.** Il crée des fichiers, en modifie, en déplace — et une opération s'exécute **sans vous redemander votre avis** : les brouillons archivés dans `_Inbox/Traité/` depuis plus de 30 jours partent vers la corbeille `.trash/` du coffre, à chaque traitement d'inbox et à chaque lint. C'est une autorisation permanente, assumée et tracée au journal, mais vous devez la connaître avant d'installer quoi que ce soit.
 
-Faites-en donc une copie, ou mettez-le sous git, avant d'aller plus loin. Le logiciel est fourni sans aucune garantie (voir [`LICENSE`](https://github.com/AlteredMachines/stellr-plugins/blob/main/LICENSE) § 4) : si quelque chose se passe mal dans vos notes, votre sauvegarde est le seul recours.
+Faites-en donc une copie, ou mettez-le sous git, avant d'aller plus loin. Le logiciel est fourni sans aucune garantie (voir le fichier `LICENSE` § 4, voisin immédiat de cette page dans l'archive) : si quelque chose se passe mal dans vos notes, votre sauvegarde est le seul recours.
 
 ## Ce que cette voie suppose
 

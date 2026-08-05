@@ -206,11 +206,26 @@ cp vault-brain/INSTALLATION.md LICENSE "$STAGE/vault-brain-$V/"
 cp -R vault-brain/skills/vault-brain/. "$STAGE/vault-brain-$V/vault-brain/"
 mkdir -p "$STAGE/vault-brain-$V/vault-brain/hooks"
 cp vault-brain/hooks/scripts/brain-*.sh "$STAGE/vault-brain-$V/vault-brain/hooks/"
-(cd "$STAGE" && zip -rq "vault-brain-$V.zip" "vault-brain-$V")
+cat > "$STAGE/pack.ps1" <<'PS1'
+param([string]$Src, [string]$Base, [string]$Dest)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+if (Test-Path $Dest) { Remove-Item $Dest }
+$zip = [System.IO.Compression.ZipFile]::Open($Dest, 'Create')
+Get-ChildItem -Path $Src -Recurse -File | ForEach-Object {
+  $rel = $_.FullName.Substring($Base.Length + 1).Replace('\', '/')
+  [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel) | Out-Null
+}
+$zip.Dispose()
+PS1
+powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$STAGE/pack.ps1")" \
+  -Src "$(cygpath -w "$STAGE/vault-brain-$V")" -Base "$(cygpath -w "$STAGE")" \
+  -Dest "$(cygpath -w "$STAGE/vault-brain-$V.zip")"
 echo "$STAGE/vault-brain-$V.zip"
 ```
 
-Deux points qui font la différence entre une archive juste et une archive muette :
+Trois points qui font la différence entre une archive juste et une archive muette :
 
 - **Les hooks sont mis à plat.** Le dépôt les range sous `hooks/scripts/`, l'archive les pose
   dans `hooks/`. La résolution du `lint.sh` couvre les deux, mais `INSTALLATION.md` décrit la
@@ -218,3 +233,11 @@ Deux points qui font la différence entre une archive juste et une archive muett
 - **Ni `plugin.json` ni `hooks.json` n'entrent dans l'archive.** Hors marketplace ils ne sont
   lus par personne ; `${CLAUDE_PLUGIN_ROOT}` n'y étant jamais posée, un `hooks.json` livré
   donnerait quatre hooks qui échouent en silence.
+- **Pourquoi PowerShell plutôt que `zip`.** Le poste de l'auteur n'a ni `zip` ni `7z` sur le
+  PATH. `Compress-Archive` existe, mais stocke ses chemins avec des antislashes — hors norme
+  ZIP, ça peut abîmer l'ouverture sur macOS ou Linux. La commande construit donc l'archive à la
+  main via `System.IO.Compression.ZipArchive`, en forçant des `/` dans chaque entrée. Et parce
+  que MSYS ne traduit un chemin façon `/tmp/...` en chemin Windows que lorsqu'il forme un
+  argument isolé — jamais lorsqu'il est noyé dans une chaîne, comme dans un `-Command` — chaque
+  chemin remis à PowerShell transite d'abord par `cygpath -w`, sans quoi il arrive tel quel et
+  se résout à un endroit qui n'existe pas.
