@@ -22,10 +22,32 @@ if [ -z "$VAULT" ] || [ ! -d "$VAULT" ]; then
   exit 0
 fi
 HERE=$(cd "$(dirname "$0")" 2>/dev/null && pwd)
-LINT="${CLAUDE_PLUGIN_ROOT:-$HERE/../..}/skills/vault-brain/scripts/lint.sh"
+
+# Trouver lint.sh sans SUPPOSER une arborescence. Le repli precedent
+# (« ${CLAUDE_PLUGIN_ROOT:-$HERE/../..}/skills/... ») n'etait vrai que dans un plugin :
+# pose a la main sous ~/.claude/skills/vault-brain/, il ne designait aucun fichier, et le
+# hook sortait 0 EN SILENCE — le controle d'hygiene disparaissait sans un mot.
+# On essaie donc des candidats et on retient le premier qui EXISTE :
+#   1. installation marketplace — la variable n'est posee que la, et seulement pour les hooks
+#   2. installation manuelle, hooks a plat  : <skill>/hooks/ a cote de <skill>/scripts/
+#   3. installation manuelle, hooks/scripts/ : la meme, arborescence du depot conservee
+#   4. depot de developpement                : <racine>/skills/vault-brain/scripts/
+# Aucune collision : dans le depot, les candidats 2 et 3 ne designent aucun fichier.
+# « ${VAR:+...} » rend une chaine vide quand VAR est absente — cette forme-la est
+# exemptee de « set -u », contrairement a un « $VAR » nu.
+LINT=""
+for cand in \
+  "${CLAUDE_PLUGIN_ROOT:+$CLAUDE_PLUGIN_ROOT/skills/vault-brain/scripts/lint.sh}" \
+  "$HERE/../scripts/lint.sh" \
+  "$HERE/../../scripts/lint.sh" \
+  "$HERE/../../skills/vault-brain/scripts/lint.sh"
+do
+  [ -n "$cand" ] || continue
+  if [ -f "$cand" ]; then LINT="$cand"; break; fi
+done
 
 [ -d "$VAULT" ] || exit 0
-[ -f "$LINT" ] || exit 0
+[ -n "$LINT" ] || exit 0
 
 input=$(cat)
 
