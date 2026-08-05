@@ -84,6 +84,15 @@ Trois précisions, à lire avant de personnaliser quoi que ce soit :
 - **Le chemin du coffre s'écrit en barres obliques, en entier, sans `~` et sans barre finale.** Le raccourci `~` n'est pas interprété dans cette valeur : posé tel quel, il fait partie du nom de dossier cherché, qui n'existe pas.
 - **Aucun repli.** Tant que `VAULT_BRAIN_PATH` n'est pas posée, la mémoire du coffre reste inactive. C'est délibéré : un outil qui écrirait dans un dossier deviné serait pire que muet.
 
+**Avant de redémarrer, vérifiez le fichier que vous venez d'éditer.** Si `~/.claude/settings.json` existait déjà — le cas le plus probable, vu le prérequis du début de page — la fusion à la main est le chemin attendu, pas l'exception. Deux fautes y sont indiscernables au moment de coller : une virgule en trop invalide tout le fichier, et une des quatre entrées de hooks peut se perdre dans la fusion sans qu'aucun message ne le signale avant le redémarrage.
+
+```bash
+plutil -lint ~/.claude/settings.json
+grep -c 'brain-.*\.sh' ~/.claude/settings.json
+```
+
+`plutil` est livré avec macOS, rien à installer. La première commande doit répondre `~/.claude/settings.json: OK` — toute autre sortie signifie que le fichier n'est pas du JSON valide : corrigez avant d'aller plus loin, sinon **aucun** hook ne se chargera, en silence. La seconde doit rendre `4` : un nombre plus petit signifie qu'une des quatre entrées a disparu pendant la fusion — relisez le bloc ci-dessus et comparez-le à ce qui est réellement écrit dans votre fichier.
+
 ## 3. Redémarrer Claude Code — une fois
 
 Les quatre hooks du § 2 et la clé `env` qu'il contient se lisent tous deux au démarrage d'une session. Fermez et rouvrez Claude Code.
@@ -104,7 +113,9 @@ Le raccourci `/vault-brain setup` fait la même chose, mais **n'est pas une entr
 
 Trois des quatre hooks sont muets par conception : ils n'affichent rien quand tout va bien, pour ne pas parler à chaque message. « Rien ne s'affiche » ne prouve donc rien — voici trois contrôles qui, eux, peuvent réellement échouer.
 
-1. **Au redémarrage, le bloc `=== VAULT BRAIN — Contexte de session ===` apparaît.** Il prouve d'un coup : JSON valide, hooks enregistrés, variable posée, coffre trouvé, mesures calculées. S'il manque, arrêtez-vous là et lisez le § 7.
+1. **Au redémarrage, le bloc `=== VAULT BRAIN — Contexte de session ===` apparaît.** Il prouve d'un coup : JSON valide, hooks enregistrés, variable posée, coffre trouvé, mesures calculées.
+
+   ⚠️ **S'il manque, regardez d'abord ce qui s'affiche à la place.** Une ligne qui commence par `[vault-brain] VAULT_BRAIN_PATH pointe vers un dossier introuvable` (ou `n'est pas definie`) ne veut **pas** dire que les hooks ne se chargent pas — au contraire, elle prouve qu'ils tournent. Elle veut dire que la valeur écrite au § 2 est fausse : relisez-la — barres obliques, chemin complet, sans `~` — corrigez-la, puis redémarrez à nouveau. Ce n'est que si **rien du tout** n'apparaît — ni bannière, ni ligne `[vault-brain]` — qu'il faut vous arrêter et lire le § 7.
 
 2. **Les quatre fichiers existent aux chemins exacts du bloc du § 2** :
 
@@ -115,9 +126,9 @@ for h in session-start recall note-check session-stop; do
 done
 ```
 
-   Quatre `OK` attendus. Combiné au contrôle 1 — qui prouve que le bloc s'est chargé — ce contrôle couvre les trois hooks muets : leur seul mode de panne restant était un nom de fichier faux.
+   Quatre `OK` attendus. Ce contrôle porte sur les **fichiers sur le disque**, pas sur ce qui est réellement enregistré dans `settings.json` : il ne peut pas voir une entrée de hook perdue pendant la fusion du § 2. C'est le `grep -c` posé là-bas, sur `settings.json`, qui garantit que les quatre sont enregistrées ; celui-ci garantit seulement que les scripts qu'elles visent existent bien sur le disque.
 
-3. **Provoquez le contrôle d'écriture.** Demandez à Claude d'écrire dans le coffre une note d'essai contenant un lien vers une note qui n'existe pas, par exemple `[[Carte qui n existe pas]]`. Un avertissement `LIEN CASSE` doit remonter dans la réponse. Supprimez la note d'essai ensuite.
+3. **Provoquez le contrôle d'écriture.** Demandez à Claude d'écrire, **dans un dossier de notes existant — pas dans `_Inbox/`**, qui échappe délibérément à ce contrôle, une note d'essai contenant un lien vers une note qui n'existe pas, par exemple `[[Carte qui n existe pas]]`. Un avertissement `LIEN CASSE` doit remonter dans la réponse. C'est Claude, pas vous, qui choisit l'emplacement exact : demandez-le-lui, puis supprimez la note d'essai à cet endroit.
 
 ## 6. Mettre à jour, désinstaller
 
@@ -133,7 +144,7 @@ done
 
 Deux cas distincts.
 
-- **Le bloc de contexte du § 5 n'apparaît jamais, et les quatre `OK` du contrôle 2 sont là.** Les hooks ne se chargent pas, mais **la skill continue de fonctionner** : les gestes en langage naturel, `setup`, `status`, `lint` restent disponibles. Vous êtes en mode dégradé — pas de mémoire chargée au démarrage, pas de rappel en session, pas de contrôle à l'écriture. C'est le cas d'un administrateur qui interdirait aussi les hooks au niveau utilisateur, pas seulement le marketplace.
+- **Rien du tout n'apparaît au démarrage — ni bannière, ni ligne `[vault-brain]` — et les quatre `OK` du contrôle 2 sont là.** (Si une ligne `[vault-brain] VAULT_BRAIN_PATH ...` s'affiche à la place de la bannière, ce n'est pas ce cas : relisez le § 5, contrôle 1 — c'est le chemin du coffre qui est faux, pas les hooks.) Les hooks ne se chargent pas, mais **la skill continue de fonctionner** : les gestes en langage naturel, `setup`, `status`, `lint` restent disponibles. Vous êtes en mode dégradé — pas de mémoire chargée au démarrage, pas de rappel en session, pas de contrôle à l'écriture. C'est le cas d'un administrateur qui interdirait aussi les hooks au niveau utilisateur, pas seulement le marketplace.
 
 - **Autre chose.** Une seule sortie suffit à diagnostiquer : `bash <chemin du lint> --status`, qui nomme le script ayant répondu, sa version, le coffre trouvé et ses mesures. Localisez ce chemin par :
 
