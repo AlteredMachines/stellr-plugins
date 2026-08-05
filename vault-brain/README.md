@@ -191,3 +191,30 @@ les hooks se chargent.
 
 Dérivé d'un plugin interne, révision `ee4f12a` (2026-08-04). Les correctifs de
 fond se portent des deux côtés — il n'y a pas de synchronisation automatique.
+
+## Fabriquer l'archive d'installation manuelle
+
+La commande suivante se lance **depuis la racine du dépôt** (pas depuis ce
+dossier `vault-brain/`) et tourne sur le poste de l'auteur — c'est lui qui
+produit l'archive, pas le lecteur qui la reçoit :
+
+```bash
+V=1.1.0
+STAGE=$(mktemp -d "${TMPDIR:-/tmp}/vb-pack.XXXXXX")
+mkdir -p "$STAGE/vault-brain-$V/vault-brain"
+cp vault-brain/INSTALLATION.md LICENSE "$STAGE/vault-brain-$V/"
+cp -R vault-brain/skills/vault-brain/. "$STAGE/vault-brain-$V/vault-brain/"
+mkdir -p "$STAGE/vault-brain-$V/vault-brain/hooks"
+cp vault-brain/hooks/scripts/brain-*.sh "$STAGE/vault-brain-$V/vault-brain/hooks/"
+(cd "$STAGE" && zip -rq "vault-brain-$V.zip" "vault-brain-$V")
+echo "$STAGE/vault-brain-$V.zip"
+```
+
+Deux points qui font la différence entre une archive juste et une archive muette :
+
+- **Les hooks sont mis à plat.** Le dépôt les range sous `hooks/scripts/`, l'archive les pose
+  dans `hooks/`. La résolution du `lint.sh` couvre les deux, mais `INSTALLATION.md` décrit la
+  forme à plat — c'est elle que l'archive doit livrer.
+- **Ni `plugin.json` ni `hooks.json` n'entrent dans l'archive.** Hors marketplace ils ne sont
+  lus par personne ; `${CLAUDE_PLUGIN_ROOT}` n'y étant jamais posée, un `hooks.json` livré
+  donnerait quatre hooks qui échouent en silence.

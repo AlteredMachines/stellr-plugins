@@ -27,6 +27,13 @@ La première commande déclare ce dépôt comme source de plugins ; la seconde i
 
 ⚠️ **Le suffixe est le nom du *marketplace*, pas celui du dépôt.** Le dépôt s'appelle `stellr-plugins`, le marketplace `stellr` — c'est le champ `name` du manifeste qui fait foi, et c'est lui qu'attend `install`.
 
+### Si votre organisation bloque les marketplaces
+
+Certains comptes gérés interdisent `claude plugin marketplace add`. Dans ce cas
+vault-brain s'installe en posant le dossier à la main : la procédure complète est dans
+[`vault-brain/INSTALLATION.md`](vault-brain/INSTALLATION.md), et l'auteur vous fournit
+l'archive correspondante. Le reste de cette page suppose l'installation par marketplace.
+
 ⚠️ **Le dépôt doit vous être accessible.** `marketplace add` fait un clone git. S'il est privé et que votre compte GitHub n'y a pas été invité, la commande échoue sur une erreur git brute — du genre `repository not found` — qui ne vous dira pas que le problème est un droit d'accès.
 
 **Vérifiez que ça a pris**, dans le même terminal :
