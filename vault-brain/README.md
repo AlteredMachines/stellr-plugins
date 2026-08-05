@@ -124,9 +124,18 @@ l'avoir modifiée. Les six fichiers qui utilisent la variable ne réagissent pas
 tous pareil : `lint.sh` et `find.sh` sortent en 1 en nommant la variable, le hook
 `SessionStart` imprime la ligne de settings à recopier, et les trois autres hooks
 **se désactivent en silence** (un hook qui crierait à chaque message serait pire
-que le problème). Un silence n'est donc pas un feu vert — vérifiez avec
-`bash <chemin>/lint.sh --status` : un bloc `=== MESURES ===` signifie que le
-coffre a été trouvé.
+que le problème). Un silence n'est donc pas un feu vert — vérifiez, un bloc
+`=== MESURES ===` signifiant que le coffre a bien été trouvé :
+
+```bash
+VAULT_BRAIN_PATH="C:/Users/<vous>/Documents/Obsidian/<MonCoffre>" \
+  bash <chemin>/lint.sh --status
+```
+
+**La variable se repose devant**, au terminal : la clé `env` ci-dessus n'est lue
+que par Claude Code et ne suit pas jusqu'à votre terminal. L'oublier fait
+répondre `VAULT_BRAIN_PATH n'est pas definie` à une installation parfaitement
+saine.
 
 ### `Conventions/Conventions du coffre.md` — le coffre parle pour lui-même
 
