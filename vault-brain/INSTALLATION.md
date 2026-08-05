@@ -188,7 +188,14 @@ Trois cas, dans l'ordre où il faut les écarter.
 
 - **Le contrôle 1 donne son bloc `=== MESURES ===`, le contrôle 2 rend ses quatre `OK`, le `grep -c` du § 2 rend `4` — et le contrôle 3 reste muet, plusieurs essais de suite.** C'est l'hypothèse qui reste : les hooks ne se chargent pas. Vérifiez-la en demandant à Claude, dans la session, s'il a bien vu un rapport après votre écriture — c'est lui qui reçoit le constat du hook, pas vous. Si non, **la skill continue de fonctionner** : les gestes en langage naturel, `setup`, `status`, `lint` restent disponibles. Vous êtes en mode dégradé — pas de mémoire chargée au démarrage, pas de rappel en session, pas de contrôle à l'écriture. C'est le cas d'un administrateur qui interdirait aussi les hooks au niveau utilisateur, pas seulement le marketplace.
 
-**Dans tous les cas, une seule sortie suffit à trancher** : `bash <chemin du lint> --status`, qui nomme le script ayant répondu, sa version, le coffre trouvé et ses mesures. En installation manuelle ce chemin est connu d'avance — `~/.claude/skills/vault-brain/scripts/lint.sh` — et s'il ne l'était pas :
+**Dans tous les cas, une seule sortie suffit à trancher** : celle du contrôle 1, qui nomme le script ayant répondu, sa version, le coffre trouvé et ses mesures. Au terminal, elle se relance telle quelle — **la variable reposée devant**, pour la raison déjà dite au § 5 : la clé `env` du § 2 n'est lue que par Claude Code et ne suit pas jusqu'à votre terminal. L'oublier fait répondre `VAULT_BRAIN_PATH n'est pas definie` à une installation parfaitement saine.
+
+```bash
+VAULT_BRAIN_PATH="/Users/<vous>/Documents/Obsidian/<MonCoffre>" \
+  bash ~/.claude/skills/vault-brain/scripts/lint.sh --status
+```
+
+En installation manuelle, le chemin du script est connu d'avance : c'est celui que vous avez posé au § 1. S'il ne l'était pas :
 
 ```bash
 find "${CLAUDE_CONFIG_DIR:-$HOME/.claude}" -name lint.sh -path '*vault-brain*' -type f 2>/dev/null

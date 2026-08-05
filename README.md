@@ -103,10 +103,10 @@ Deux autres gestes utiles, à demander de la même façon :
 
 ## Si ça ne marche pas
 
-Ne cherchez pas la panne vous-même : **une seule sortie suffit à la diagnostiquer**. Dans une session Claude Code, demandez « fais le point sur le coffre » — ou, dans un terminal, lancez le tableau de bord directement :
+Ne cherchez pas la panne vous-même : **une seule sortie suffit à la diagnostiquer**. Dans une session Claude Code, demandez « fais le point sur le coffre ». Le même tableau de bord se lance depuis un terminal — mais **avec la variable reposée devant** : la clé `env` de `settings.json` n'est lue que par Claude Code et ne suit pas jusqu'à votre terminal. L'oublier fait répondre `VAULT_BRAIN_PATH n'est pas definie` à une installation parfaitement saine.
 
 ```
-bash <chemin du lint> --status
+VAULT_BRAIN_PATH="C:/Users/<vous>/Documents/Obsidian/<MonCoffre>" bash <chemin du lint> --status
 ```
 
 Le chemin du lint dépend de l'installation ; si vous ne le connaissez pas, demandez-le à Claude, la skill sait le retrouver. **Envoyez cette sortie telle quelle** (elle nomme le script qui a répondu, sa version, le coffre trouvé et ses mesures) en disant ce que vous attendiez et ce qui s'est passé à la place. Si la commande n'affiche rien du tout, dites-le : c'est déjà une information.
