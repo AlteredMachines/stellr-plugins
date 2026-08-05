@@ -200,6 +200,7 @@ produit l'archive, pas le lecteur qui la reçoit :
 
 ```bash
 V=1.1.0
+set -e
 STAGE=$(mktemp -d "${TMPDIR:-/tmp}/vb-pack.XXXXXX")
 mkdir -p "$STAGE/vault-brain-$V/vault-brain"
 cp vault-brain/INSTALLATION.md LICENSE "$STAGE/vault-brain-$V/"
@@ -211,9 +212,9 @@ param([string]$Src, [string]$Base, [string]$Dest)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
-if (Test-Path $Dest) { Remove-Item $Dest }
+if (Test-Path -LiteralPath $Dest) { Remove-Item -LiteralPath $Dest }
 $zip = [System.IO.Compression.ZipFile]::Open($Dest, 'Create')
-Get-ChildItem -Path $Src -Recurse -File | ForEach-Object {
+Get-ChildItem -LiteralPath $Src -Recurse -File | ForEach-Object {
   $rel = $_.FullName.Substring($Base.Length + 1).Replace('\', '/')
   [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $_.FullName, $rel) | Out-Null
 }
@@ -222,10 +223,17 @@ PS1
 powershell -NoProfile -ExecutionPolicy Bypass -File "$(cygpath -w "$STAGE/pack.ps1")" \
   -Src "$(cygpath -w "$STAGE/vault-brain-$V")" -Base "$(cygpath -w "$STAGE")" \
   -Dest "$(cygpath -w "$STAGE/vault-brain-$V.zip")"
-echo "$STAGE/vault-brain-$V.zip"
+ZIP="$STAGE/vault-brain-$V.zip"
+unzip -l "$ZIP"
+COUNT=$(unzip -Z1 "$ZIP" | wc -l)
+if [ "$COUNT" -ne 15 ]; then
+  echo "ARCHIVE INVALIDE : $COUNT entrees, 15 attendues — voir le listing ci-dessus" >&2
+  exit 1
+fi
+echo "$ZIP"
 ```
 
-Trois points qui font la différence entre une archive juste et une archive muette :
+Quatre points qui font la différence entre une archive juste et une archive muette :
 
 - **Les hooks sont mis à plat.** Le dépôt les range sous `hooks/scripts/`, l'archive les pose
   dans `hooks/`. La résolution du `lint.sh` couvre les deux, mais `INSTALLATION.md` décrit la
@@ -241,3 +249,12 @@ Trois points qui font la différence entre une archive juste et une archive muet
   argument isolé — jamais lorsqu'il est noyé dans une chaîne, comme dans un `-Command` — chaque
   chemin remis à PowerShell transite d'abord par `cygpath -w`, sans quoi il arrive tel quel et
   se résout à un endroit qui n'existe pas.
+- **`set -e`, `-LiteralPath` et le décompte final ne sont pas décoratifs.** Sans `set -e`, un
+  `cp` qui échoue (lancer la commande depuis `vault-brain/` au lieu de la racine, par exemple)
+  laisse PowerShell zipper ce qu'il trouve — potentiellement rien — et la commande sort en 0
+  avec un chemin d'apparence réussie. Sans `-LiteralPath` sur `Test-Path`, `Remove-Item` et
+  `Get-ChildItem`, un `$TMPDIR` contenant des crochets (`[`, `]`) se fait réinterpréter comme un
+  motif par PowerShell et produit la même archive vide, silencieusement — `set -e` seul ne
+  l'attrape pas, puisque la commande PowerShell se termine quand même avec un code 0. Le décompte
+  d'entrées est donc le seul filet qui couvre les deux pannes à la fois : c'est lui qui échoue
+  bruyamment quand l'archive ne contient pas ce qu'elle devrait.
