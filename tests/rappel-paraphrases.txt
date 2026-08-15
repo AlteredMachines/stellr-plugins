@@ -1,0 +1,44 @@
+# Jeu de mesure du rappel — GABARIT A REMPLIR
+#
+# A quoi ca sert : dire si un correctif du rappel AMELIORE vraiment quelque chose.
+# Sans ce fichier, chaque modification se juge a l oeil — et l oeil se trompe.
+#
+# FORMAT      message :: note attendue
+#             Sections « agregation » et « neutres » : pas de « :: », rien n est attendu.
+#             Le nom de note se compare en sous-chaine du CHEMIN, accents ignores.
+#             Ligne vide ou commencant par # : ignoree.
+#
+# Usage : VAULT_BRAIN_PATH=/chemin/du/coffre bash tests/rappel-run.sh
+#
+# ⚠️ QUI ECRIT QUOI — la regle qui fait la valeur de ce fichier
+# Les questions doivent etre ecrites PAR L UTILISATEUR DU COFFRE, et SANS regarder les
+# titres des notes. Un agent qui les redige produit des phrases qui ressemblent aux titres
+# qu il vient de lire : le harnais mesure alors sa memoire du coffre, pas l usage reel.
+# Mesure faite sur le coffre d origine : 6 paraphrases inventees par l agent donnaient
+# 0/6, les 8 questions reelles de l utilisateur 4/8. L ecart EST le biais.
+#
+# ⚠️ POURQUOI QUATRE SECTIONS
+# Un jeu qui ne contient que des cas durs mesure le progres et RATE les regressions.
+# Les temoins crient si un correctif casse ce qui marchait. Les neutres crient si on
+# « ameliore » en sortant des pointeurs partout. La section agregation est HORS SCORE.
+
+
+## paraphrases
+# Ce que tu taperais vraiment en cherchant une note precise. Une par ligne.
+# Le « :: note attendue » peut etre complete apres coup.
+
+## agregation
+# ⚠️ HORS SCORE. Questions qui ne visent AUCUNE note : « qu est-ce qu on n a pas encore
+# fait », « quelles idees en attente ». Leur outil est une vue/requete, pas un pointeur.
+# Les garder ici sert a verifier que le rappel N Y REPOND PAS : une reponse partielle
+# qui a l air complete est pire qu un silence.
+
+## temoins
+# Citations directes qui fonctionnent DEJA. Elles ne mesurent aucun progres : elles
+# crient si un correctif casse l existant. Verifier avant de les inscrire.
+
+## neutres
+# Messages ordinaires ne visant rien. Toute sortie est du bruit.
+merci beaucoup pour ton aide sur ce point
+je vais prendre un cafe puis on reprend
+peux-tu me faire un resume de la situation

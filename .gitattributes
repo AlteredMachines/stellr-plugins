@@ -4,3 +4,8 @@
 # Scripts shell : toujours LF — sinon les fins de ligne CRLF cassent bash
 # sur un clone Windows (les hooks ne demarreraient pas).
 *.sh text eol=lf
+
+# Jeux de test lus ligne a ligne par un script bash : LF obligatoire.
+# En CRLF, le « read -r » du runner embarque le \r en fin de valeur et
+# chaque cible attendue devient introuvable — echec silencieux du harnais.
+tests/*.txt text eol=lf
